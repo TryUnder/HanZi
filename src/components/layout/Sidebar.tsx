@@ -1,12 +1,11 @@
+
 import {
   GraduationCap,
-  Headphones,
   HelpCircle,
   LayoutDashboard,
   Layers,
   Library,
   LogOut,
-  PenLine,
   Settings,
   ChartNoAxesCombined,
   Sparkles,
@@ -25,8 +24,6 @@ const navigation = [
   { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
   { label: "Statistics", path: "/statistics", icon: ChartNoAxesCombined },
   { label: "Courses", path: "/courses", icon: GraduationCap },
-  { label: "Writing", path: "/writing", icon: PenLine },
-  { label: "Speaking", path: "/speaking", icon: Headphones },
   { label: "Flashcards", path: "/flashcards", icon: Layers },
   { label: "Library", path: "/library", icon: Library },
 ];
