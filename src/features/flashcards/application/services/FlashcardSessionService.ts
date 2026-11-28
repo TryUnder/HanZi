@@ -1,3 +1,4 @@
+
 import { getLatestLearningStatuses } from "../../../learning/domain/rules/getLatestLearningStatuses";
 import type { LearningItemReference } from "../../../learning/domain/types/learningItem";
 import type { LearningRecordService } from "../../../learning/application/services/LearningRecordService";
@@ -29,6 +30,13 @@ type UserSettingsOperations = Pick<UserSettingsService, "getSettings">;
 export interface FlashcardStudySession {
   readonly session: LearningSession;
   readonly cards: readonly Flashcard[];
+}
+
+export interface MyLearningAvailability {
+  readonly dueReviewCount: number;
+  readonly newAvailableCount: number;
+  readonly totalCount: number;
+  readonly nextReviewAt: string | null;
 }
 
 export interface SaveFlashcardSessionReviewInput {
@@ -332,6 +340,111 @@ export class FlashcardSessionService {
     }
 
     return this.createMyLearningSession();
+  }
+
+  /**
+   * Reads My learning availability without creating flashcards or sessions.
+   * An active persisted queue remains the source of truth for pending work.
+   */
+  async getMyLearningAvailability(): Promise<MyLearningAvailability> {
+    const now = this.getCurrentDate();
+    const today = getLocalDateKey(now);
+
+    const [sessions, records, existingCards, userSettings] = await Promise.all([
+      this.learningSessionService.getAllSessions(),
+      this.learningRecordService.getAllRecords(),
+      this.flashcardService.getAll(),
+      this.userSettingsService.getSettings(),
+    ]);
+
+    const activeSession = sessions
+      .filter(isMyLearningSession)
+      .sort(
+        (first, second) =>
+          Date.parse(second.startedAt) - Date.parse(first.startedAt),
+      )[0];
+
+    const latestStatuses = getLatestLearningStatuses(records);
+
+    const activeItems = [...latestStatuses.values()]
+      .filter((record) => isActiveLearningStatus(record.status))
+      .sort(
+        (first, second) =>
+          Date.parse(first.occurredAt) - Date.parse(second.occurredAt),
+      )
+      .map((record) => record.item);
+
+    const activeItemKeys = new Set(activeItems.map(getItemKey));
+
+    const eligibleExistingCards = existingCards.filter((card) =>
+      activeItemKeys.has(getItemKey(card.item)),
+    );
+
+    let cardsForNextReview = eligibleExistingCards;
+    let dueReviewCount = 0;
+    let newAvailableCount = 0;
+
+    if (activeSession) {
+      const queue = getMyLearningQueue(activeSession);
+      const cardsById = new Map(
+        existingCards.map((card) => [card.scheduler.cardId, card]),
+      );
+
+      const pendingCards = queue.cards
+        .filter((entry) => entry.status === "pending")
+        .map((entry) => findCardForQueueEntry(entry, cardsById));
+
+      dueReviewCount = pendingCards.filter((card) =>
+        isDueForReview(card, now),
+      ).length;
+
+      newAvailableCount = pendingCards.filter(isNewCard).length;
+      cardsForNextReview = pendingCards;
+    } else {
+      dueReviewCount = eligibleExistingCards.filter((card) =>
+        isDueForReview(card, now),
+      ).length;
+
+      const existingNewCards = eligibleExistingCards.filter(isNewCard);
+
+      const cardsCreatedToday = new Set(
+        existingCards
+          .filter((card) => getLocalDateKey(new Date(card.createdAt)) === today)
+          .map((card) => card.scheduler.cardId),
+      );
+
+      const dailyLimit = getFlashcardsDailyNewLimit(userSettings.settings);
+      const remainingDailyLimit = Math.max(
+        0,
+        dailyLimit - cardsCreatedToday.size,
+      );
+
+      const candidates = createNewCardCandidates(activeItems, existingCards);
+
+      newAvailableCount =
+        existingNewCards.length +
+        Math.min(candidates.length, remainingDailyLimit);
+    }
+
+    const nextReviewTimestamps = cardsForNextReview
+      .filter((card) => card.scheduler.reps > 0)
+      .map((card) => Date.parse(card.scheduler.dueAt))
+      .filter(Number.isFinite);
+
+    const nextReviewTimestamp =
+      nextReviewTimestamps.length > 0
+        ? Math.min(...nextReviewTimestamps)
+        : null;
+
+    return {
+      dueReviewCount,
+      newAvailableCount,
+      totalCount: dueReviewCount + newAvailableCount,
+      nextReviewAt:
+        nextReviewTimestamp === null
+          ? null
+          : new Date(nextReviewTimestamp).toISOString(),
+    };
   }
 
   private async resumeSession(

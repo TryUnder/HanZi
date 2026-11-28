@@ -1,3 +1,5 @@
+
+import { useEffect, useState } from "react";
 import {
   GraduationCap,
   HelpCircle,
@@ -9,9 +11,10 @@ import {
   ChartNoAxesCombined,
   Sparkles,
 } from "lucide-react";
-import { NavLink } from "react-router";
+import { NavLink, useLocation } from "react-router";
 
 import { useAuth } from "../../features/auth/hooks/useAuth";
+import { flashcardSessionService } from "../../app/services/flashcardSessionService";
 import styles from "./Sidebar.module.css";
 
 interface SidebarProps {
@@ -27,8 +30,14 @@ const navigation = [
   { label: "Library", path: "/library", icon: Library },
 ];
 
+const FLASHCARD_AVAILABILITY_CHANGED_EVENT =
+  "flashcards:availability-changed";
+
 export function Sidebar({ isOpen, onNavigate }: SidebarProps) {
   const { user, signOut } = useAuth();
+  const location = useLocation();
+
+  const [flashcardCount, setFlashcardCount] = useState<number | null>(null);
 
   const sidebarClassName = [styles.sidebar, isOpen ? styles.sidebarOpen : ""]
     .filter(Boolean)
@@ -45,6 +54,45 @@ export function Sidebar({ isOpen, onNavigate }: SidebarProps) {
       : email.split("@")[0];
 
   const avatarInitial = (displayName ?? "U").charAt(0).toUpperCase() || "U";
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function refreshFlashcardCount() {
+      if (!user) {
+        setFlashcardCount(null);
+        return;
+      }
+
+      try {
+        const service = await flashcardSessionService;
+        const availability = await service.getMyLearningAvailability();
+
+        if (isMounted) {
+          setFlashcardCount(availability.totalCount);
+        }
+      } catch {
+        if (isMounted) {
+          setFlashcardCount(null);
+        }
+      }
+    }
+
+    void refreshFlashcardCount();
+
+    window.addEventListener(
+      FLASHCARD_AVAILABILITY_CHANGED_EVENT,
+      refreshFlashcardCount,
+    );
+
+    return () => {
+      isMounted = false;
+      window.removeEventListener(
+        FLASHCARD_AVAILABILITY_CHANGED_EVENT,
+        refreshFlashcardCount,
+      );
+    };
+  }, [user, location.pathname]);
 
   function handleSignOut() {
     void signOut();
@@ -72,8 +120,15 @@ export function Sidebar({ isOpen, onNavigate }: SidebarProps) {
           >
             <Icon size={19} strokeWidth={1.8} />
             <span>{label}</span>
-            {label === "Flashcards" && (
-              <span className={styles.navCount}>12</span>
+
+            {label === "Flashcards" && flashcardCount !== null && flashcardCount > 0 && (
+              <span
+                className={styles.navCount}
+                aria-label={`${flashcardCount} flashcards available`}
+                title={`${flashcardCount} flashcards available`}
+              >
+                {flashcardCount}
+              </span>
             )}
           </NavLink>
         ))}
