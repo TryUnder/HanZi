@@ -1,5 +1,10 @@
 import type { LearningItemReference } from "./learningItem";
 
+import type {
+  FlashcardLearningDirection,
+  FlashcardLearningMode,
+} from "./flashcardLearning";
+
 export type MandarinTone = 1 | 2 | 3 | 4 | 5;
 
 export type LearningActivity =
@@ -123,6 +128,9 @@ export type FlashcardRating = "again" | "hard" | "good" | "easy";
 
 export interface FlashcardAttemptDetails {
   readonly rating: FlashcardRating;
+  readonly direction?: FlashcardLearningDirection;
+  readonly mode?: FlashcardLearningMode;
+  readonly sessionId?: string;
   readonly responseTimeMs?: number;
 }
 

@@ -24,6 +24,7 @@ import { SetPasswordPage } from "../features/auth/pages/SetPasswordPage";
 
 import { SettingsPage } from "../features/settings/presentation/pages/SettingsPage";
 import { StatisticsPage } from "../features/statistics/pages/StatisticsPage";
+import { FlashcardsPage } from "../features/flashcards/presentation/pages/FlashcardsPage";
 
 export function AppRouter() {
   return (
@@ -66,10 +67,7 @@ export function AppRouter() {
           <Route path="/library/learning" element={<LearningPage />} />
           <Route path="/library/vocabulary" element={<VocabularyPage />} />
 
-          <Route
-            path="/flashcards"
-            element={<PlaceholderPage title="Flashcards" />}
-          />
+          <Route path="/flashcards" element={<FlashcardsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route
             path="/help"

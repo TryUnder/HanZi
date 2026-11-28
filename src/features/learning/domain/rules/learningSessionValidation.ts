@@ -21,6 +21,59 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
+function isJsonValue(value: unknown): boolean {
+  if (
+    value === null ||
+    typeof value === "string" ||
+    typeof value === "boolean"
+  ) {
+    return true;
+  }
+
+  if (typeof value === "number") {
+    return Number.isFinite(value);
+  }
+
+  if (Array.isArray(value)) {
+    return value.every(isJsonValue);
+  }
+
+  if (typeof value !== "object") {
+    return false;
+  }
+
+  const prototype = Object.getPrototypeOf(value);
+
+  if (prototype !== Object.prototype && prototype !== null) {
+    return false;
+  }
+
+  return Object.values(value).every(isJsonValue);
+}
+
+function isJsonObject(value: unknown): value is Record<string, unknown> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    isJsonValue(value)
+  );
+}
+
+function isValidContext(value: unknown): boolean {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return false;
+  }
+
+  const context = value as Record<string, unknown>;
+
+  return (
+    isNonEmptyString(context.courseId) &&
+    isNonEmptyString(context.lessonId) &&
+    isNonEmptyString(context.activityId)
+  );
+}
+
 export function isLearningSession(value: unknown): value is LearningSession {
   if (typeof value !== "object" || value === null) {
     return false;
@@ -62,19 +115,13 @@ export function isLearningSession(value: unknown): value is LearningSession {
     return false;
   }
 
+  if (session.context !== undefined && !isValidContext(session.context)) {
+    return false;
+  }
+
   if (
-    session.context !== undefined &&
-    (typeof session.context !== "object" ||
-      session.context === null ||
-      !isNonEmptyString(
-        (session.context as Record<string, unknown>).courseId,
-      ) ||
-      !isNonEmptyString(
-        (session.context as Record<string, unknown>).lessonId,
-      ) ||
-      !isNonEmptyString(
-        (session.context as Record<string, unknown>).activityId,
-      ))
+    session.exerciseData !== undefined &&
+    !isJsonObject(session.exerciseData)
   ) {
     return false;
   }

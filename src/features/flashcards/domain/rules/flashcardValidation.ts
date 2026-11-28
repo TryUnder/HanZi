@@ -1,4 +1,3 @@
-
 import type { LearningItemReference } from "../../../learning/domain/types/learningItem";
 import type { Flashcard } from "../types/flashcard";
 import type { FlashcardDirection } from "../types/flashcardDirection";
@@ -14,10 +13,7 @@ function isNonEmptyString(value: unknown): value is string {
 }
 
 function isValidDate(value: unknown): value is string {
-  return (
-    typeof value === "string" &&
-    Number.isFinite(Date.parse(value))
-  );
+  return typeof value === "string" && Number.isFinite(Date.parse(value));
 }
 
 function isNonNegativeNumber(value: unknown): value is number {
@@ -61,10 +57,7 @@ function isFlashcardSchedulerState(
     Number.isInteger(scheduler.state) &&
     isNonEmptyString(scheduler.scheduleStatus) &&
     isValidDate(scheduler.dueAt) &&
-    (
-      scheduler.lastReviewAt === null ||
-      isValidDate(scheduler.lastReviewAt)
-    ) &&
+    (scheduler.lastReviewAt === null || isValidDate(scheduler.lastReviewAt)) &&
     isNonNegativeInteger(scheduler.reps) &&
     isNonNegativeInteger(scheduler.lapses) &&
     isNonNegativeNumber(scheduler.scheduledDays) &&
@@ -82,9 +75,7 @@ export function isFlashcard(value: unknown): value is Flashcard {
   return (
     isLearningItemReference(flashcard.item) &&
     typeof flashcard.direction === "string" &&
-    FLASHCARD_DIRECTIONS.includes(
-      flashcard.direction as FlashcardDirection,
-    ) &&
+    FLASHCARD_DIRECTIONS.includes(flashcard.direction as FlashcardDirection) &&
     isFlashcardSchedulerState(flashcard.scheduler) &&
     isValidDate(flashcard.createdAt) &&
     isValidDate(flashcard.updatedAt)

@@ -1,9 +1,4 @@
-
-import {
-  DefaultScheduler,
-  Rating,
-  type DefaultSchedulerCard,
-} from "ts-fsrs";
+import { DefaultScheduler, Rating, type DefaultSchedulerCard } from "ts-fsrs";
 
 import type { FlashcardScheduler } from "../../domain/ports/flashcardScheduler";
 import type {
@@ -64,9 +59,7 @@ function toFsrsCard(card: FlashcardSchedulerState): FsrsCard {
     scheduleStatus: card.scheduleStatus as FsrsCard["scheduleStatus"],
 
     dueAt: new Date(card.dueAt),
-    lastReviewAt: card.lastReviewAt
-      ? new Date(card.lastReviewAt)
-      : null,
+    lastReviewAt: card.lastReviewAt ? new Date(card.lastReviewAt) : null,
 
     reps: card.reps,
     lapses: card.lapses,

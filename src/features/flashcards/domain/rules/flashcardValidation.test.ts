@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 
 import { isFlashcard } from "./flashcardValidation";
@@ -95,7 +94,11 @@ describe("isFlashcard", () => {
   });
 
   it("rejects an incomplete scheduler state", () => {
-    const scheduler = { ...validFlashcard.scheduler }
+    const scheduler: Record<string, unknown> = {
+      ...validFlashcard.scheduler,
+    };
+
+    delete scheduler.stabilityFast;
 
     expect(
       isFlashcard({

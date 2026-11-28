@@ -100,9 +100,7 @@ describe("FsrsFlashcardScheduler", () => {
       now,
     });
 
-    const secondReviewTime = new Date(
-      "2026-11-28T15:10:00.000Z",
-    );
+    const secondReviewTime = new Date("2026-11-28T15:10:00.000Z");
 
     const secondReview = scheduler.review({
       card: firstReview.card,
@@ -112,8 +110,6 @@ describe("FsrsFlashcardScheduler", () => {
 
     expect(secondReview.card.cardId).toBe(firstCard.cardId);
     expect(secondReview.card.reps).toBe(2);
-    expect(secondReview.card.lastReviewAt).toBe(
-      secondReviewTime.toISOString(),
-    );
+    expect(secondReview.card.lastReviewAt).toBe(secondReviewTime.toISOString());
   });
 });

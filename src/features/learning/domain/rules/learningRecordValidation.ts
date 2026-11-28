@@ -1,4 +1,6 @@
 import type {
+  FlashcardLearningDirection,
+  FlashcardLearningMode,
   LearningRecord,
   LearningStatus,
   ListeningExerciseMode,
@@ -33,6 +35,16 @@ const TONE_ASSESSMENT_STATUSES: readonly ToneAssessmentStatus[] = [
 ];
 
 const FLASHCARD_RATINGS = ["again", "hard", "good", "easy"] as const;
+
+const FLASHCARD_DIRECTIONS: readonly FlashcardLearningDirection[] = [
+  "chinese-to-meaning",
+  "meaning-to-chinese",
+];
+
+const FLASHCARD_MODES: readonly FlashcardLearningMode[] = [
+  "my-learning",
+  "custom-practice",
+];
 
 function isRecord(value: unknown): value is UnknownRecord {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -288,6 +300,25 @@ function isRecognitionDetails(value: unknown): boolean {
   );
 }
 
+function isOptionalFlashcardDirection(
+  value: unknown,
+): value is FlashcardLearningDirection | undefined {
+  return (
+    value === undefined ||
+    FLASHCARD_DIRECTIONS.some((direction) => direction === value)
+  );
+}
+
+function isOptionalFlashcardMode(
+  value: unknown,
+): value is FlashcardLearningMode | undefined {
+  return value === undefined || FLASHCARD_MODES.some((mode) => mode === value);
+}
+
+function isOptionalSessionId(value: unknown): value is string | undefined {
+  return value === undefined || isNonEmptyString(value);
+}
+
 function isFlashcardDetails(value: unknown): boolean {
   if (!isRecord(value)) {
     return false;
@@ -297,7 +328,13 @@ function isFlashcardDetails(value: unknown): boolean {
     (rating) => rating === value.rating,
   );
 
-  return validRating && isOptionalResponseTime(value.responseTimeMs);
+  return (
+    validRating &&
+    isOptionalFlashcardDirection(value.direction) &&
+    isOptionalFlashcardMode(value.mode) &&
+    isOptionalSessionId(value.sessionId) &&
+    isOptionalResponseTime(value.responseTimeMs)
+  );
 }
 
 export function isLearningRecord(value: unknown): value is LearningRecord {

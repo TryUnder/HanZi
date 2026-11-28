@@ -14,6 +14,7 @@ interface LearningSessionRow {
   readonly total_items: number;
   readonly completed_items: number;
   readonly context: unknown;
+  readonly exercise_data: unknown;
 }
 
 interface LearningSessionInsert {
@@ -25,6 +26,7 @@ interface LearningSessionInsert {
   readonly total_items: number;
   readonly completed_items: number;
   readonly context: LearningSession["context"] | null;
+  readonly exercise_data: LearningSession["exerciseData"] | null;
 }
 
 const LEARNING_SESSION_COLUMNS = [
@@ -37,7 +39,33 @@ const LEARNING_SESSION_COLUMNS = [
   "total_items",
   "completed_items",
   "context",
+  "exercise_data",
 ].join(", ");
+
+function serializeJson(value: unknown): string {
+  if (Array.isArray(value)) {
+    return `[${value.map(serializeJson).join(",")}]`;
+  }
+
+  if (typeof value === "object" && value !== null) {
+    const entries = Object.entries(value).sort(([left], [right]) =>
+      left.localeCompare(right),
+    );
+
+    return `{${entries
+      .map(
+        ([key, entryValue]) =>
+          `${JSON.stringify(key)}:${serializeJson(entryValue)}`,
+      )
+      .join(",")}}`;
+  }
+
+  return JSON.stringify(value) ?? "undefined";
+}
+
+function haveSameJsonValue(left: unknown, right: unknown): boolean {
+  return serializeJson(left ?? null) === serializeJson(right ?? null);
+}
 
 export class SupabaseLearningSessionRepositoryError extends Error {
   constructor(message: string, options?: ErrorOptions) {
@@ -63,6 +91,7 @@ export class SupabaseLearningSessionRepository implements LearningSessionReposit
       total_items: session.totalItems,
       completed_items: session.completedItems,
       context: session.context ?? null,
+      exercise_data: session.exerciseData ?? null,
     };
   }
 
@@ -79,6 +108,13 @@ export class SupabaseLearningSessionRepository implements LearningSessionReposit
         ...(row.context !== null
           ? {
               context: row.context as NonNullable<LearningSession["context"]>,
+            }
+          : {}),
+        ...(row.exercise_data !== null
+          ? {
+              exerciseData: row.exercise_data as NonNullable<
+                LearningSession["exerciseData"]
+              >,
             }
           : {}),
       };
@@ -121,20 +157,23 @@ export class SupabaseLearningSessionRepository implements LearningSessionReposit
     const timestampsMatch =
       Date.parse(existing.startedAt) === Date.parse(candidate.startedAt);
 
-    const contextsMatch =
-      (existing.context?.courseId ?? null) ===
-        (candidate.context?.courseId ?? null) &&
-      (existing.context?.lessonId ?? null) ===
-        (candidate.context?.lessonId ?? null) &&
-      (existing.context?.activityId ?? null) ===
-        (candidate.context?.activityId ?? null);
+    const contextsMatch = haveSameJsonValue(
+      existing.context ?? null,
+      candidate.context ?? null,
+    );
+
+    const exerciseDataMatches = haveSameJsonValue(
+      existing.exerciseData ?? null,
+      candidate.exerciseData ?? null,
+    );
 
     return (
       existing.id === candidate.id &&
       existing.exerciseType === candidate.exerciseType &&
       timestampsMatch &&
       existing.totalItems === candidate.totalItems &&
-      contextsMatch
+      contextsMatch &&
+      exerciseDataMatches
     );
   }
 
@@ -246,6 +285,7 @@ export class SupabaseLearningSessionRepository implements LearningSessionReposit
         status: session.status,
         completed_at: session.completedAt,
         completed_items: session.completedItems,
+        exercise_data: session.exerciseData ?? null,
       })
       .eq("id", session.id)
       .select("id")

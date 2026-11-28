@@ -6,6 +6,8 @@ export type LearningExerciseType =
 
 export type LearningSessionStatus = "in-progress" | "completed" | "abandoned";
 
+export type LearningSessionExerciseData = Readonly<Record<string, unknown>>;
+
 export interface LearningSessionContext {
   readonly courseId: string;
   readonly lessonId: string;
@@ -21,4 +23,5 @@ export interface LearningSession {
   readonly totalItems: number;
   readonly completedItems: number;
   readonly context?: LearningSessionContext;
+  readonly exerciseData?: LearningSessionExerciseData;
 }

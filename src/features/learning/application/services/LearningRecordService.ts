@@ -7,7 +7,7 @@ import type {
 } from "../../domain/types";
 import type { LearningRecordRepository } from "../ports/learningRecordRepository";
 
-type NewLearningAttempt = LearningAttempt extends infer T
+export type NewLearningAttempt = LearningAttempt extends infer T
   ? T extends LearningAttempt
     ? Omit<T, "id" | "occurredAt">
     : never

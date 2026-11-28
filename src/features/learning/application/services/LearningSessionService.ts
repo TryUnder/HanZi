@@ -2,6 +2,7 @@ import type {
   LearningExerciseType,
   LearningSession,
   LearningSessionContext,
+  LearningSessionExerciseData,
 } from "../../domain/types/learningSession";
 import { isLearningSession } from "../../domain/rules/learningSessionValidation";
 import type { LearningSessionRepository } from "../ports/learningSessionRepository";
@@ -12,6 +13,7 @@ export interface StartLearningSessionInput {
   readonly exerciseType: LearningExerciseType;
   readonly totalItems: number;
   readonly context?: LearningSessionContext;
+  readonly exerciseData?: LearningSessionExerciseData;
 }
 
 interface LearningSessionServiceDependencies {
@@ -59,6 +61,7 @@ export class LearningSessionService {
       totalItems: input.totalItems,
       completedItems: 0,
       ...(input.context ? { context: input.context } : {}),
+      ...(input.exerciseData ? { exerciseData: input.exerciseData } : {}),
     };
 
     if (!isLearningSession(session)) {
@@ -69,13 +72,20 @@ export class LearningSessionService {
 
     await this.repository.createIdempotent(session);
 
-    return session;
+    // Return the canonical persisted session. An idempotent retry may
+    // find an existing session whose progress has already changed.
+    const persistedSession = await this.repository.getById(session.id);
+
+    if (!persistedSession) {
+      throw new LearningSessionServiceError(
+        `Learning session could not be retrieved after creation: ${session.id}.`,
+      );
+    }
+
+    return persistedSession;
   }
 
-  async updateProgress(
-    sessionId: string,
-    completedItems: number,
-  ): Promise<LearningSession> {
+  async getSession(sessionId: string): Promise<LearningSession> {
     const session = await this.repository.getById(sessionId);
 
     if (!session) {
@@ -83,6 +93,15 @@ export class LearningSessionService {
         `Learning session not found: ${sessionId}.`,
       );
     }
+
+    return session;
+  }
+
+  async updateProgress(
+    sessionId: string,
+    completedItems: number,
+  ): Promise<LearningSession> {
+    const session = await this.getSession(sessionId);
 
     if (session.status === "completed") {
       if (completedItems === session.completedItems) {
@@ -121,13 +140,7 @@ export class LearningSessionService {
   }
 
   async completeSession(sessionId: string): Promise<LearningSession> {
-    const session = await this.repository.getById(sessionId);
-
-    if (!session) {
-      throw new LearningSessionServiceError(
-        `Learning session not found: ${sessionId}.`,
-      );
-    }
+    const session = await this.getSession(sessionId);
 
     if (session.status === "completed") {
       if (session.completedItems !== session.totalItems) {
@@ -182,13 +195,7 @@ export class LearningSessionService {
   private async getInProgressSession(
     sessionId: string,
   ): Promise<LearningSession> {
-    const session = await this.repository.getById(sessionId);
-
-    if (!session) {
-      throw new LearningSessionServiceError(
-        `Learning session not found: ${sessionId}.`,
-      );
-    }
+    const session = await this.getSession(sessionId);
 
     if (session.status !== "in-progress") {
       throw new LearningSessionServiceError(

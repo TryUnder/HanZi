@@ -27,7 +27,10 @@ function createQueryBuilder(
       void values;
       return builder;
     }),
-    update: vi.fn(() => builder),
+    update: vi.fn((values: unknown) => {
+      void values;
+      return builder;
+    }),
     maybeSingle: vi.fn(async () => singleResult),
     then: (
       onFulfilled: (value: QueryResult) => unknown,
@@ -92,6 +95,7 @@ function createRow(
       lessonId: "lesson-1",
       activityId: "writing",
     },
+    exercise_data: null,
     ...overrides,
   };
 }
@@ -109,6 +113,9 @@ describe("SupabaseLearningSessionRepository", () => {
     expect(sessions).toEqual([createSession()]);
     expect(client.from).toHaveBeenCalledWith("learning_sessions");
     expect(query.select).toHaveBeenCalledOnce();
+    expect(query.select).toHaveBeenCalledWith(
+      expect.stringContaining("exercise_data"),
+    );
     expect(query.order).toHaveBeenCalledWith("started_at", {
       ascending: false,
     });
@@ -134,6 +141,30 @@ describe("SupabaseLearningSessionRepository", () => {
     expect(session).toEqual(createSession());
     expect(query.eq).toHaveBeenCalledWith("id", "session-1");
     expect(query.maybeSingle).toHaveBeenCalledOnce();
+  });
+
+  it("maps exercise_data to exerciseData", async () => {
+    const exerciseData = {
+      flashcards: {
+        cards: [
+          {
+            flashcardId: "card-1",
+            item: { kind: "character", id: "你" },
+            direction: "chinese-to-meaning",
+            status: "pending",
+          },
+        ],
+      },
+    };
+
+    const { repository } = createRepository({
+      data: createRow({ exercise_data: exerciseData }),
+      error: null,
+    });
+
+    await expect(repository.getById("session-1")).resolves.toEqual(
+      createSession({ exerciseData }),
+    );
   });
 
   it("returns null when a session does not exist", async () => {
@@ -166,11 +197,40 @@ describe("SupabaseLearningSessionRepository", () => {
         lessonId: "lesson-1",
         activityId: "writing",
       },
+      exercise_data: null,
     });
 
     const insertedRow = query.insert.mock.calls[0]?.[0];
 
     expect(insertedRow).not.toHaveProperty("user_id");
+  });
+
+  it("creates a session with exerciseData", async () => {
+    const exerciseData = {
+      flashcards: {
+        cards: [
+          {
+            flashcardId: "card-1",
+            item: { kind: "character", id: "你" },
+            direction: "chinese-to-meaning",
+            status: "pending",
+          },
+        ],
+      },
+    };
+
+    const { repository, query } = createRepository({
+      data: null,
+      error: null,
+    });
+
+    await repository.create(createSession({ exerciseData }));
+
+    expect(query.insert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        exercise_data: exerciseData,
+      }),
+    );
   });
 
   it("keeps strict duplicate behavior in create", async () => {
@@ -223,6 +283,104 @@ describe("SupabaseLearningSessionRepository", () => {
     expect(query.insert).toHaveBeenCalledOnce();
     expect(query.eq).toHaveBeenCalledWith("id", "session-1");
     expect(query.maybeSingle).toHaveBeenCalledOnce();
+  });
+
+  it("accepts matching exerciseData regardless of object key order", async () => {
+    const existingExerciseData = {
+      flashcards: {
+        cards: [
+          {
+            flashcardId: "card-1",
+            item: { kind: "character", id: "你" },
+            direction: "chinese-to-meaning",
+            status: "pending",
+          },
+        ],
+      },
+    };
+
+    const candidateExerciseData = {
+      flashcards: {
+        cards: [
+          {
+            status: "pending",
+            direction: "chinese-to-meaning",
+            item: { id: "你", kind: "character" },
+            flashcardId: "card-1",
+          },
+        ],
+      },
+    };
+
+    const { repository } = createRepository(
+      {
+        data: null,
+        error: {
+          message: "Duplicate session",
+          code: "23505",
+        },
+      },
+      {
+        data: createRow({ exercise_data: existingExerciseData }),
+        error: null,
+      },
+    );
+
+    await expect(
+      repository.createIdempotent(
+        createSession({ exerciseData: candidateExerciseData }),
+      ),
+    ).resolves.toBeUndefined();
+  });
+
+  it("rejects an existing session with a different exerciseData queue", async () => {
+    const existingExerciseData = {
+      flashcards: {
+        cards: [
+          {
+            flashcardId: "card-1",
+            item: { kind: "character", id: "你" },
+            direction: "chinese-to-meaning",
+            status: "pending",
+          },
+        ],
+      },
+    };
+
+    const candidateExerciseData = {
+      flashcards: {
+        cards: [
+          {
+            flashcardId: "card-2",
+            item: { kind: "character", id: "好" },
+            direction: "chinese-to-meaning",
+            status: "pending",
+          },
+        ],
+      },
+    };
+
+    const { repository } = createRepository(
+      {
+        data: null,
+        error: {
+          message: "Duplicate session",
+          code: "23505",
+        },
+      },
+      {
+        data: createRow({ exercise_data: existingExerciseData }),
+        error: null,
+      },
+    );
+
+    await expect(
+      repository.createIdempotent(
+        createSession({ exerciseData: candidateExerciseData }),
+      ),
+    ).rejects.toThrow(
+      "A learning session with the same ID already exists with different data.",
+    );
   });
 
   it("accepts an existing session even when it has already been completed", async () => {
@@ -307,20 +465,37 @@ describe("SupabaseLearningSessionRepository", () => {
     );
   });
 
-  it("updates only mutable session fields", async () => {
+  it("updates mutable session fields and exerciseData", async () => {
     const { repository, query } = createRepository({
       data: { id: "session-1" },
       error: null,
     });
 
-    const session = createSession({ completedItems: 2 });
+    const exerciseData = {
+      flashcards: {
+        cards: [
+          {
+            flashcardId: "card-1",
+            item: { kind: "character", id: "你" },
+            direction: "chinese-to-meaning",
+            status: "completed",
+          },
+        ],
+      },
+    };
+
+    const session = createSession({
+      completedItems: 1,
+      exerciseData,
+    });
 
     await repository.update(session);
 
     expect(query.update).toHaveBeenCalledWith({
       status: "in-progress",
       completed_at: null,
-      completed_items: 2,
+      completed_items: 1,
+      exercise_data: exerciseData,
     });
     expect(query.eq).toHaveBeenCalledWith("id", "session-1");
     expect(query.select).toHaveBeenCalledWith("id");
@@ -371,6 +546,21 @@ describe("SupabaseLearningSessionRepository", () => {
           context: {
             courseId: "hsk-1",
           },
+        }),
+      ],
+      error: null,
+    });
+
+    await expect(repository.getAll()).rejects.toThrow(
+      SupabaseLearningSessionRepositoryError,
+    );
+  });
+
+  it("rejects invalid exerciseData returned by Supabase", async () => {
+    const { repository } = createRepository({
+      data: [
+        createRow({
+          exercise_data: ["invalid"],
         }),
       ],
       error: null,

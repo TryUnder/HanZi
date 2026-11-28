@@ -1,7 +1,5 @@
 import type { FlashcardRating } from "../types/flashcardReview";
-import type {
-  FlashcardScheduleResult,
-} from "../types/flashcardReview";
+import type { FlashcardScheduleResult } from "../types/flashcardReview";
 import type { FlashcardSchedulerState } from "../types/flashcard";
 
 export interface FlashcardScheduler {

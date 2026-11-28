@@ -1,3 +1,1 @@
-export type FlashcardDirection =
-  | "chinese-to-meaning"
-  | "meaning-to-chinese";
+export type FlashcardDirection = "chinese-to-meaning" | "meaning-to-chinese";

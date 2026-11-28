@@ -1,11 +1,6 @@
-import { characters } from "../../../library/data/characters";
-import {
-  getVocabularyById,
-  getVocabularyLearningData,
-} from "../../../library/data/vocabularyLearningRepository";
-import { createVocabularyDisplay } from "../../../library/domain/vocabulary/vocabularyDisplay";
+import { resolveLearningItemDisplay } from "../../../library/application/resolvers/resolveLearningItemDisplay";
 
-import type { LearningItemReference } from "../../../learning/domain/types";
+import type { LearningItemReference } from "../../../learning/domain/types/learningItem";
 
 export interface StatisticsItemDisplay {
   readonly kind: LearningItemReference["kind"];
@@ -16,10 +11,6 @@ export interface StatisticsItemDisplay {
   readonly hskLevels: readonly number[];
   readonly isResolved: boolean;
 }
-
-const charactersById = new Map(
-  characters.map((character) => [character.id, character]),
-);
 
 function createUnknownDisplay(
   item: LearningItemReference,
@@ -36,51 +27,34 @@ function createUnknownDisplay(
   };
 }
 
-function resolveCharacter(id: string): StatisticsItemDisplay | null {
-  const character = charactersById.get(id);
-
-  if (!character) {
-    return null;
-  }
-
-  return {
-    kind: "character",
-    simplified: character.simplified,
-    traditional: character.traditional ?? null,
-    pinyin: character.pinyin,
-    meaning: character.meaning,
-    hskLevels: [character.hskLevel],
-    isResolved: true,
-  };
-}
-
-function resolveVocabulary(id: string): StatisticsItemDisplay | null {
-  const entry = getVocabularyById(id);
-
-  if (!entry) {
-    return null;
-  }
-
-  const display = createVocabularyDisplay(entry, getVocabularyLearningData(id));
-
-  return {
-    kind: "vocabulary",
-    simplified: display.simplified,
-    traditional: display.traditionalVariants[0] ?? null,
-    pinyin: display.readings.map((reading) => reading.pinyin).join(" / "),
-    meaning: display.meanings.join("; "),
-    hskLevels: display.hskLevels,
-    isResolved: true,
-  };
-}
-
 export function resolveStatisticsItemDisplay(
   item: LearningItemReference,
 ): StatisticsItemDisplay {
-  const resolved =
-    item.kind === "character"
-      ? resolveCharacter(item.id)
-      : resolveVocabulary(item.id);
+  const resolved = resolveLearningItemDisplay(item);
 
-  return resolved ?? createUnknownDisplay(item);
+  if (!resolved) {
+    return createUnknownDisplay(item);
+  }
+
+  if (resolved.kind === "character") {
+    return {
+      kind: "character",
+      simplified: resolved.data.simplified,
+      traditional: resolved.data.traditional ?? null,
+      pinyin: resolved.data.pinyin,
+      meaning: resolved.data.meaning,
+      hskLevels: [resolved.data.hskLevel],
+      isResolved: true,
+    };
+  }
+
+  return {
+    kind: "vocabulary",
+    simplified: resolved.data.simplified,
+    traditional: resolved.data.traditionalVariants[0] ?? null,
+    pinyin: resolved.data.readings.map((reading) => reading.pinyin).join(" / "),
+    meaning: resolved.data.meanings.join("; "),
+    hskLevels: resolved.data.hskLevels,
+    isResolved: true,
+  };
 }

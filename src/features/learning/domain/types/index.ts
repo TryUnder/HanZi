@@ -37,3 +37,8 @@ export type {
   LearningSessionContext,
   LearningSessionStatus,
 } from "./learningSession";
+
+export type {
+  FlashcardLearningDirection,
+  FlashcardLearningMode,
+} from "./flashcardLearning";

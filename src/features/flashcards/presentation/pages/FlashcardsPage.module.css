@@ -1,0 +1,599 @@
+.page {
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: 38px 46px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.pageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.eyebrow,
+.sectionEyebrow {
+  display: block;
+  color: var(--color-brand-600);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin-bottom: 9px;
+}
+
+.pageHeader h1 {
+  margin: 0;
+  color: var(--color-text-heading);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.pageHeader p {
+  margin: 8px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.headerIcon,
+.overviewIcon,
+.completionIcon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  color: var(--color-brand-600);
+  background: var(--color-purple-background);
+  border-radius: var(--radius-lg);
+}
+
+.headerIcon {
+  width: 52px;
+  height: 52px;
+}
+
+.overview {
+  width: 100%;
+  max-width: 720px;
+  align-self: center;
+  margin-top: 20px;
+  padding: 48px 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.overviewIcon {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 25px;
+  border-radius: 20px;
+}
+
+.overview h2,
+.completion h2 {
+  margin: 0;
+  color: var(--color-text-heading);
+  font-size: 27px;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+}
+
+.overview > p,
+.completion > p {
+  max-width: 480px;
+  margin: 13px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.overviewFeatures {
+  width: 100%;
+  max-width: 390px;
+  margin: 30px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  text-align: left;
+}
+
+.overviewFeature {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.overviewFeature svg {
+  flex: 0 0 auto;
+  color: var(--color-brand-600);
+}
+
+.primaryButton {
+  min-height: 50px;
+  padding: 0 23px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  color: white;
+  background: var(--color-brand-600);
+  border: 0;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: var(--color-brand-500);
+  transform: translateY(-1px);
+}
+
+.primaryButton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.study {
+  width: 100%;
+  max-width: 850px;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.studyHeader,
+.progressInfo,
+.cardMeta,
+.sessionFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.backButton {
+  padding: 8px 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.backButton:hover {
+  color: var(--color-brand-600);
+}
+
+.backButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sessionLabel {
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.progressSection {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.progressInfo {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.progressInfo strong {
+  color: var(--color-text-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.progressTrack {
+  height: 6px;
+  overflow: hidden;
+  background: var(--color-border);
+  border-radius: 999px;
+}
+
+.progressValue {
+  height: 100%;
+  background: var(--color-brand-500);
+  border-radius: inherit;
+  transition: width 200ms ease;
+}
+
+.cardMeta {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.cardMeta span {
+  padding: 6px 11px;
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.flashcard {
+  width: 100%;
+  min-height: 310px;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 30px rgb(30 25 60 / 4%);
+}
+
+.cardFace {
+  width: 100%;
+  padding: 36px 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.cardFaceLabel {
+  margin-bottom: 27px;
+  color: var(--color-text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.cardPrimary {
+  color: var(--color-text-heading);
+  font-family: "Noto Sans SC", sans-serif;
+  font-size: clamp(42px, 7vw, 76px);
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.cardSecondary {
+  margin-top: 13px;
+  color: var(--color-brand-600);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.cardDetails {
+  width: 100%;
+  max-width: 390px;
+  margin-top: 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cardDetail {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+  text-align: left;
+  font-size: 13px;
+}
+
+.cardDetail span {
+  color: var(--color-text-muted);
+}
+
+.cardDetail strong {
+  color: var(--color-text-heading);
+  text-align: right;
+}
+
+.ratingSection {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.ratingSection h3 {
+  margin: 0;
+  color: var(--color-text-heading);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.ratingGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ratingButton {
+  min-width: 0;
+  min-height: 66px;
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--color-text-heading);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.ratingButton:hover:not(:disabled) {
+  background: var(--color-purple-background);
+  border-color: var(--color-brand-400);
+}
+
+.ratingButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ratingButton strong {
+  font-size: 13px;
+}
+
+.ratingButton span {
+  color: var(--color-text-muted);
+  font-size: 10px;
+  text-align: center;
+}
+
+.sessionFooter {
+  justify-content: center;
+  color: var(--color-text-muted);
+  font-size: 11px;
+}
+
+.savingStatus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.spinner {
+  width: 15px;
+  height: 15px;
+  display: inline-block;
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-brand-600);
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.completion {
+  width: 100%;
+  max-width: 600px;
+  align-self: center;
+  margin-top: 35px;
+  padding: 48px 35px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.completionIcon {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 25px;
+  border-radius: 50%;
+}
+
+.completion .primaryButton {
+  margin-top: 28px;
+}
+
+.errorMessage {
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--color-text-heading);
+  background: var(--color-purple-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.retryButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  color: var(--color-brand-600);
+  background: transparent;
+  border: 1px solid var(--color-brand-400);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 950px) {
+  .page {
+    padding: 32px 28px;
+  }
+
+  .overview {
+    margin-top: 5px;
+  }
+}
+
+@media (max-width: 700px) {
+  .page {
+    padding: 25px 18px 30px;
+    gap: 24px;
+  }
+
+  .pageHeader h1 {
+    font-size: 26px;
+  }
+
+  .headerIcon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .overview {
+    padding: 36px 25px;
+  }
+
+  .overview h2,
+  .completion h2 {
+    font-size: 23px;
+  }
+
+  .study {
+    gap: 20px;
+  }
+
+  .flashcard {
+    min-height: 290px;
+  }
+
+  .cardFace {
+    padding: 30px 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding: 22px 15px 26px;
+    gap: 21px;
+  }
+
+  .pageHeader p {
+    max-width: 260px;
+    font-size: 12px;
+  }
+
+  .overview {
+    padding: 30px 19px;
+  }
+
+  .overviewIcon {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 20px;
+  }
+
+  .overview h2,
+  .completion h2 {
+    font-size: 21px;
+  }
+
+  .overview > p,
+  .completion > p {
+    font-size: 13px;
+  }
+
+  .overviewFeatures {
+    margin: 24px 0;
+  }
+
+  .primaryButton {
+    width: 100%;
+    min-height: 52px;
+    padding: 0 15px;
+    font-size: 13px;
+  }
+
+  .flashcard {
+    min-height: 270px;
+  }
+
+  .cardFace {
+    padding: 26px 16px;
+  }
+
+  .cardPrimary {
+    font-size: clamp(38px, 12vw, 58px);
+  }
+
+  .cardSecondary {
+    font-size: 15px;
+  }
+
+  .ratingGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .ratingButton {
+    min-height: 62px;
+  }
+
+  .ratingButton span {
+    font-size: 11px;
+  }
+
+  .completion {
+    padding: 36px 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+
+  .primaryButton,
+  .ratingButton,
+  .progressValue {
+    transition: none;
+  }
+}
