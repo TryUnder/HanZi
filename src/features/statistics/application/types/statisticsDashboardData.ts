@@ -1,4 +1,3 @@
-
 import type {
   ItemStatistics,
   LearningStatistics,
@@ -10,7 +9,9 @@ export interface StatisticsDashboardItem extends ItemStatistics {
   readonly display: StatisticsItemDisplay;
 }
 
-export interface StatisticsDashboardData
-  extends Omit<LearningStatistics, "items"> {
+export interface StatisticsDashboardData extends Omit<
+  LearningStatistics,
+  "items"
+> {
   readonly items: readonly StatisticsDashboardItem[];
 }

@@ -1,4 +1,3 @@
-
 import type {
   FlashcardRating,
   LearningActivity,
@@ -26,9 +25,7 @@ const ACTIVITIES: readonly LearningActivity[] = [
 ];
 
 type VocabularyExerciseType =
-  | "vocabulary-recognition"
-  | "writing-practice"
-  | "memory-writing";
+  "vocabulary-recognition" | "writing-practice" | "memory-writing";
 
 interface ActivityAccumulator {
   attemptCount: number;
@@ -60,8 +57,7 @@ interface WritingExerciseAccumulator {
 }
 
 type ExerciseAccumulator =
-  | RecognitionExerciseAccumulator
-  | WritingExerciseAccumulator;
+  RecognitionExerciseAccumulator | WritingExerciseAccumulator;
 
 interface ItemAccumulator {
   item: LearningAttempt["item"];
@@ -95,9 +91,7 @@ function createActivityAccumulator(): ActivityAccumulator {
   };
 }
 
-function createItemAccumulator(
-  item: LearningAttempt["item"],
-): ItemAccumulator {
+function createItemAccumulator(item: LearningAttempt["item"]): ItemAccumulator {
   return {
     item,
     attemptCount: 0,
@@ -119,9 +113,7 @@ function getItemKey(item: LearningAttempt["item"]): string {
   return `${item.kind}:${item.id}`;
 }
 
-function isVocabularyCharacterAttempt(
-  attempt: LearningAttempt,
-): boolean {
+function isVocabularyCharacterAttempt(attempt: LearningAttempt): boolean {
   return (
     attempt.activity === "writing" &&
     "kind" in attempt.details &&
@@ -363,9 +355,7 @@ function toWritingStatistics(
   const attemptCount = accumulator.attemptCount;
 
   const perfectAttemptRate =
-    attemptCount > 0
-      ? accumulator.perfectAttemptCount / attemptCount
-      : 0;
+    attemptCount > 0 ? accumulator.perfectAttemptCount / attemptCount : 0;
 
   const strokeAccuracyRate =
     accumulator.totalStrokes > 0
@@ -381,8 +371,7 @@ function toWritingStatistics(
     correctStrokes: accumulator.correctStrokes,
     totalStrokes: accumulator.totalStrokes,
     strokeAccuracyRate,
-    difficultyRate:
-      strokeAccuracyRate === null ? null : 1 - strokeAccuracyRate,
+    difficultyRate: strokeAccuracyRate === null ? null : 1 - strokeAccuracyRate,
     lastAttemptAt: accumulator.lastAttemptAt,
   };
 }
@@ -405,9 +394,7 @@ function toItemStatistics(accumulator: ItemAccumulator): ItemStatistics {
     attemptCount: accumulator.activities[activity],
   }));
 
-  const exerciseStatistics = Array.from(
-    accumulator.exerciseStatistics.values(),
-  )
+  const exerciseStatistics = Array.from(accumulator.exerciseStatistics.values())
     .map(toExerciseStatistics)
     .sort((a, b) => {
       const order: readonly VocabularyExerciseType[] = [
@@ -416,9 +403,7 @@ function toItemStatistics(accumulator: ItemAccumulator): ItemStatistics {
         "memory-writing",
       ];
 
-      return (
-        order.indexOf(a.exerciseType) - order.indexOf(b.exerciseType)
-      );
+      return order.indexOf(a.exerciseType) - order.indexOf(b.exerciseType);
     });
 
   return {

@@ -602,7 +602,8 @@ export const hsk1Lessons = [
           {
             chinese: "你是哪国人？",
             pinyin: "Nǐ shì nǎ guó rén?",
-            translation: "Z jakiego kraju pochodzisz? (Jakiej jesteś narodowości?)",
+            translation:
+              "Z jakiego kraju pochodzisz? (Jakiej jesteś narodowości?)",
             explanation: "Stałe pytanie o kraj pochodzenia (哪 + 国 + 人).",
           },
         ],
@@ -627,7 +628,8 @@ export const hsk1Lessons = [
             chinese: "这是我的书。",
             pinyin: "Zhè shì wǒ de shū.",
             translation: "To jest moja książka.",
-            explanation: "W przypadku przedmiotów (jak 书) partykuła 的 jest zachowana.",
+            explanation:
+              "W przypadku przedmiotów (jak 书) partykuła 的 jest zachowana.",
           },
           {
             chinese: "她不是我同学，她是我朋友。",
@@ -638,9 +640,7 @@ export const hsk1Lessons = [
               "Przy bliskich relacjach (同学, 朋友) partykuła 的 może zostać pominięta.",
           },
         ],
-        notes: [
-          "Partykuła 的 wymawiana jest zawsze w tonie neutralnym (de).",
-        ],
+        notes: ["Partykuła 的 wymawiana jest zawsze w tonie neutralnym (de)."],
       },
       {
         id: "interrogative-particle-ne",
@@ -684,18 +684,21 @@ export const hsk1Lessons = [
             chinese: "一张 / 一条 / 一种",
             pinyin: "yì zhāng / yì tiáo / yì zhǒng",
             translation: "jedna kartka / jeden długi obiekt / jeden rodzaj",
-            explanation: "Przed tonem 1., 2. i 3. liczebnik 一 przyjmuje 4. ton (yì).",
+            explanation:
+              "Przed tonem 1., 2. i 3. liczebnik 一 przyjmuje 4. ton (yì).",
           },
           {
             chinese: "一定 / 一块",
             pinyin: "yídìng / yí kuài",
             translation: "na pewno / jeden kawałek",
-            explanation: "Przed sylabą w 4. tonie (dìng, kuài) wymawiamy yí (2. ton).",
+            explanation:
+              "Przed sylabą w 4. tonie (dìng, kuài) wymawiamy yí (2. ton).",
           },
           {
             chinese: "第一 / 一二三 / 星期一 / 十一",
             pinyin: "dì yī / yī èr sān / xīngqī yī / shíyī",
-            translation: "pierwszy / jeden, dwa, trzy / poniedziałek / jedenaście",
+            translation:
+              "pierwszy / jeden, dwa, trzy / poniedziałek / jedenaście",
             explanation:
               "W liczbach porządkowych, przy liczeniu i na końcu liczby zachowuje 1. ton (yī).",
           },
@@ -856,7 +859,8 @@ export const hsk1Lessons = [
             chinese: "李老师今年50岁了。",
             pinyin: "Lǐ lǎoshī jīnnián wǔshí suì le.",
             translation: "Nauczycielka Li ma w tym roku 50 lat.",
-            explanation: "了 podkreśla zmianę — osiągnięcie wieku 50 lat w tym roku.",
+            explanation:
+              "了 podkreśla zmianę — osiągnięcie wieku 50 lat w tym roku.",
           },
           {
             chinese: "我朋友的女儿今年四岁了。",
@@ -883,13 +887,15 @@ export const hsk1Lessons = [
             chinese: "你多大了？",
             pinyin: "Nǐ duō dà le?",
             translation: "Ile masz lat?",
-            explanation: "Standardowe pytanie o wiek rówieśnika lub osoby dorosłej.",
+            explanation:
+              "Standardowe pytanie o wiek rówieśnika lub osoby dorosłej.",
           },
           {
             chinese: "你女儿今年多大了？",
             pinyin: "Nǐ nǚ'ér jīnnián duō dà le?",
             translation: "Ile lat ma w tym roku twoja córka?",
-            explanation: "Pytanie o wiek starszego dziecka lub młodej osoby dorosłej.",
+            explanation:
+              "Pytanie o wiek starszego dziecka lub młodej osoby dorosłej.",
           },
           {
             chinese: "李老师多大了？",
@@ -1012,7 +1018,8 @@ export const hsk1Lessons = [
       {
         id: "adjectival-predicate-sentences",
         title: "Zdania z orzeczeniem przymiotnikowym (很 + przymiotnik)",
-        structure: "Podmiot + Przysłówek stopnia (很) + Przymiotnik / Podmiot + 不 + Przymiotnik",
+        structure:
+          "Podmiot + Przysłówek stopnia (很) + Przymiotnik / Podmiot + 不 + Przymiotnik",
         explanation:
           "W języku chińskim przymiotnik może sam pełnić rolę orzeczenia bez czasownika 是. W zdaniu twierdzącym przed przymiotnikiem stawia się zazwyczaj przysłówek 很 (hěn – „bardzo”), który pełni funkcję naturalnego łącznika i nie musi oznaczać mocnego podkreślenia stopnia. W przeczeniach 很 znika i zastępuje je 不.",
         examples: [
@@ -1026,7 +1033,8 @@ export const hsk1Lessons = [
             chinese: "我妈妈的汉语不好。",
             pinyin: "Wǒ māma de Hànyǔ bù hǎo.",
             translation: "Chiński mojej mamy nie jest dobry.",
-            explanation: "W formie przeczącej używamy 不 + przymiotnik (bez 很).",
+            explanation:
+              "W formie przeczącej używamy 不 + przymiotnik (bez 很).",
           },
           {
             chinese: "中国菜很好吃。",
@@ -1050,7 +1058,8 @@ export const hsk1Lessons = [
             chinese: "这个汉字怎么读？",
             pinyin: "Zhège Hànzì zěnme dú?",
             translation: "Jak czyta się ten chiński znak?",
-            explanation: "怎么 stoi bezpośrednio przed czasownikiem 读 (czytać).",
+            explanation:
+              "怎么 stoi bezpośrednio przed czasownikiem 读 (czytać).",
           },
           {
             chinese: "你的汉语名字怎么写？",

@@ -1,4 +1,3 @@
-
 import type {
   FlashcardRating,
   LearningActivity,
@@ -52,8 +51,7 @@ export interface VocabularyWritingStatistics {
 }
 
 export type ExerciseItemStatistics =
-  | VocabularyRecognitionStatistics
-  | VocabularyWritingStatistics;
+  VocabularyRecognitionStatistics | VocabularyWritingStatistics;
 
 export interface ItemStatistics {
   readonly item: LearningItemReference;

@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 
 import type {
@@ -92,8 +91,7 @@ describe("resolveExerciseBreakdown", () => {
     const result = resolveExerciseBreakdown(items);
 
     const recognition = result.find(
-      (exercise) =>
-        exercise.exerciseType === "vocabulary-recognition",
+      (exercise) => exercise.exerciseType === "vocabulary-recognition",
     )!;
 
     expect(recognition.attemptCount).toBe(12);

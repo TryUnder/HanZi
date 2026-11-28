@@ -1,13 +1,19 @@
 import { useState } from "react";
 import { BookOpen, Search } from "lucide-react";
+
 import { LibraryTabs } from "../components/LibraryTabs";
 import { VocabularyCard } from "../components/VocabularyCard";
 import { VocabularyDetails } from "../components/VocabularyDetails";
 import { useVocabulary } from "../hooks/useVocabulary";
+import { useLearningList } from "../../learning/presentation/hooks/useLearningList";
+
 import type { HskLevel } from "../types/character";
 import type { HskLevelFilter } from "../../../shared/domain/types/hsk";
+import type { LearningItemReference } from "../../learning/domain/types";
+
 import { useUserSettings } from "../../settings/presentation/hooks/useUserSettings";
 import { getDefaultHskLevel } from "../../settings/domain/rules/userSettingsValidation";
+
 import styles from "./VocabularyPage.module.css";
 
 export function VocabularyPage() {
@@ -41,12 +47,24 @@ function VocabularyPageContent({ defaultLevel }: VocabularyPageContentProps) {
     unreviewedCount,
   } = useVocabulary(defaultLevel);
 
+  const {
+    isLoading: isLearningListLoading,
+    error: learningListError,
+    isInLearningList,
+    isUpdating,
+    toggleLearningItem,
+  } = useLearningList();
+
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const selectedVocabulary =
     filteredVocabulary.find((entry) => entry.id === selectedId) ??
     filteredVocabulary[0] ??
     null;
+
+  const selectedReference: LearningItemReference | null = selectedVocabulary
+    ? { kind: "vocabulary", id: selectedVocabulary.id }
+    : null;
 
   function handleLevelChange(value: string) {
     setSelectedLevel(value === "all" ? "all" : (Number(value) as HskLevel));
@@ -144,10 +162,19 @@ function VocabularyPageContent({ defaultLevel }: VocabularyPageContentProps) {
           )}
         </section>
 
-        {selectedVocabulary && (
-          <VocabularyDetails vocabulary={selectedVocabulary} />
+        {selectedVocabulary && selectedReference && (
+          <VocabularyDetails
+            vocabulary={selectedVocabulary}
+            isInLearningList={isInLearningList(selectedReference)}
+            isDisabled={isLearningListLoading || isUpdating(selectedReference)}
+            onToggleLearning={() => {
+              void toggleLearningItem(selectedReference);
+            }}
+          />
         )}
       </div>
+
+      {learningListError && <p role="alert">{learningListError}</p>}
     </div>
   );
 }

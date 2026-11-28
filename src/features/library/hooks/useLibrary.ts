@@ -1,19 +1,70 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+
 import { learningRecordService } from "../../../app/services/learningRecordService";
 import { getLatestLearningStatuses } from "../../learning/domain/rules/getLatestLearningStatuses";
 import type {
+  LearningItemReference,
   LearningStatus,
   LearningStatusChanged,
 } from "../../learning/domain/types";
-import { characters } from "../data/characters";
 import type { HskLevelFilter } from "../../../shared/domain/types/hsk";
 
-function getItemKey(kind: "character" | "vocabulary", id: string): string {
-  return `${kind}:${id}`;
+import { characters } from "../data/characters";
+import type { ChineseCharacter } from "../types/character";
+
+import {
+  getAllVocabulary,
+  getVocabularyLearningData,
+} from "../data/vocabularyLearningRepository";
+import { createVocabularyDisplay } from "../domain/vocabulary/vocabularyDisplay";
+import { matchesVocabularySearch } from "../domain/vocabulary/vocabularySearch";
+import type { VocabularyDisplay } from "../domain/vocabulary/vocabularyDisplay";
+
+type ActiveLearningStatus = "learning" | "needs-practice";
+
+export type LearningLibraryItem =
+  | {
+      readonly kind: "character";
+      readonly reference: Extract<LearningItemReference, { kind: "character" }>;
+      readonly data: ChineseCharacter;
+      readonly status: ActiveLearningStatus;
+    }
+  | {
+      readonly kind: "vocabulary";
+      readonly reference: Extract<
+        LearningItemReference,
+        { kind: "vocabulary" }
+      >;
+      readonly data: VocabularyDisplay;
+      readonly status: ActiveLearningStatus;
+    };
+
+function getItemKey(reference: LearningItemReference): string {
+  return `${reference.kind}:${reference.id}`;
 }
 
-function isActiveLearningStatus(status: LearningStatus | undefined): boolean {
+function isActiveLearningStatus(
+  status: LearningStatus | undefined,
+): status is ActiveLearningStatus {
   return status === "learning" || status === "needs-practice";
+}
+
+function matchesCharacterSearch(
+  character: ChineseCharacter,
+  search: string,
+): boolean {
+  const query = search.trim().toLocaleLowerCase();
+
+  if (!query) {
+    return true;
+  }
+
+  return (
+    character.simplified.includes(query) ||
+    character.traditional?.includes(query) === true ||
+    character.pinyin.toLocaleLowerCase().includes(query) ||
+    character.meaning.toLocaleLowerCase().includes(query)
+  );
 }
 
 export function useLibrary(defaultLevel: HskLevelFilter = "all") {
@@ -77,39 +128,75 @@ export function useLibrary(defaultLevel: HskLevelFilter = "all") {
     };
   }, []);
 
-  const filteredCharacters = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase();
+  const learningItems = useMemo<LearningLibraryItem[]>(() => {
+    const items: LearningLibraryItem[] = [];
 
-    return characters.filter((character) => {
+    for (const character of characters) {
+      const reference = {
+        kind: "character" as const,
+        id: character.id,
+      };
+
+      const status = latestStatuses.get(getItemKey(reference))?.status;
+
+      if (isActiveLearningStatus(status)) {
+        items.push({
+          kind: "character",
+          reference,
+          data: character,
+          status,
+        });
+      }
+    }
+
+    for (const entry of getAllVocabulary()) {
+      const reference = {
+        kind: "vocabulary" as const,
+        id: entry.id,
+      };
+
+      const status = latestStatuses.get(getItemKey(reference))?.status;
+
+      if (!isActiveLearningStatus(status)) {
+        continue;
+      }
+
+      items.push({
+        kind: "vocabulary",
+        reference,
+        data: createVocabularyDisplay(
+          entry,
+          getVocabularyLearningData(entry.id),
+        ),
+        status,
+      });
+    }
+
+    return items;
+  }, [latestStatuses]);
+
+  const filteredItems = useMemo(() => {
+    return learningItems.filter((item) => {
       const matchesSearch =
-        query.length === 0 ||
-        character.simplified.includes(query) ||
-        character.pinyin.toLocaleLowerCase().includes(query) ||
-        character.meaning.toLocaleLowerCase().includes(query);
+        item.kind === "character"
+          ? matchesCharacterSearch(item.data, search)
+          : matchesVocabularySearch(item.data, search);
 
       const matchesLevel =
-        selectedLevel === "all" || character.hskLevel === selectedLevel;
+        selectedLevel === "all" ||
+        (item.kind === "character"
+          ? item.data.hskLevel === selectedLevel
+          : item.data.hskLevels.includes(selectedLevel));
 
       return matchesSearch && matchesLevel;
     });
-  }, [search, selectedLevel]);
+  }, [learningItems, search, selectedLevel]);
 
-  const learnedIds = useMemo(
-    () =>
-      characters
-        .filter((character) =>
-          isActiveLearningStatus(
-            latestStatuses.get(getItemKey("character", character.id))?.status,
-          ),
-        )
-        .map((character) => character.id),
-    [latestStatuses],
-  );
-
-  const toggleLearned = useCallback(
-    async (characterId: string) => {
-      const key = getItemKey("character", characterId);
+  const toggleLearningItem = useCallback(
+    async (reference: LearningItemReference) => {
+      const key = getItemKey(reference);
       const currentStatus = latestStatuses.get(key)?.status;
+
       const nextStatus: LearningStatus = isActiveLearningStatus(currentStatus)
         ? "not-learning"
         : "learning";
@@ -118,7 +205,7 @@ export function useLibrary(defaultLevel: HskLevelFilter = "all") {
 
       try {
         const record = await learningRecordService.changeStatus(
-          { kind: "character", id: characterId },
+          reference,
           nextStatus,
         );
 
@@ -143,9 +230,9 @@ export function useLibrary(defaultLevel: HskLevelFilter = "all") {
     setSearch,
     selectedLevel,
     setSelectedLevel,
-    filteredCharacters,
-    learnedIds,
-    toggleLearned,
+    learningItems: filteredItems,
+    learningItemCount: learningItems.length,
+    toggleLearningItem,
     isLoading,
     error,
     refreshStatuses,

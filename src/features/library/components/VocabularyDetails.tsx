@@ -1,13 +1,24 @@
-import { Volume2 } from "lucide-react";
+import { Check, Plus, Volume2 } from "lucide-react";
+
 import { PronunciationPlayer } from "../../speaking/components/PronunciationPlayer";
 import type { VocabularyDisplay } from "../domain/vocabulary/vocabularyDisplay";
+
 import styles from "../pages/VocabularyPage.module.css";
+import learningStyles from "../pages/LibraryPage.module.css";
 
 interface VocabularyDetailsProps {
   readonly vocabulary: VocabularyDisplay;
+  readonly isInLearningList?: boolean;
+  readonly isDisabled?: boolean;
+  readonly onToggleLearning?: () => void;
 }
 
-export function VocabularyDetails({ vocabulary }: VocabularyDetailsProps) {
+export function VocabularyDetails({
+  vocabulary,
+  isInLearningList = false,
+  isDisabled = false,
+  onToggleLearning,
+}: VocabularyDetailsProps) {
   const primaryReading = vocabulary.readings[0];
 
   return (
@@ -50,6 +61,23 @@ export function VocabularyDetails({ vocabulary }: VocabularyDetailsProps) {
           </div>
         ))}
       </div>
+
+      {onToggleLearning && (
+        <button
+          className={learningStyles.learnButton}
+          onClick={onToggleLearning}
+          type="button"
+          disabled={isDisabled}
+          aria-busy={isDisabled}
+        >
+          {isInLearningList ? <Check size={16} /> : <Plus size={16} />}
+          {isDisabled
+            ? "Loading..."
+            : isInLearningList
+              ? "Remove from learning list"
+              : "Add to learning list"}
+        </button>
+      )}
 
       {vocabulary.traditionalVariants.length > 0 && (
         <section className={styles.detailSection}>

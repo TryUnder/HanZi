@@ -1,10 +1,7 @@
-
 import type { ItemStatistics } from "../../domain/types/statistics";
 
 export type ExerciseBreakdownType =
-  | "vocabulary-recognition"
-  | "writing-practice"
-  | "memory-writing";
+  "vocabulary-recognition" | "writing-practice" | "memory-writing";
 
 export interface ExerciseBreakdownItem {
   readonly exerciseType: ExerciseBreakdownType;

@@ -1,4 +1,3 @@
-
 import { useId } from "react";
 
 import {
@@ -85,11 +84,7 @@ function StatisticHelp({ label, description }: StatisticHelpProps) {
         <CircleHelp size={14} aria-hidden="true" />
       </button>
 
-      <span
-        className={styles.helpTooltip}
-        id={tooltipId}
-        role="tooltip"
-      >
+      <span className={styles.helpTooltip} id={tooltipId} role="tooltip">
         <strong>{label}</strong>
         {description}
       </span>
@@ -97,10 +92,7 @@ function StatisticHelp({ label, description }: StatisticHelpProps) {
   );
 }
 
-function getAccuracyHelp(
-  exerciseType: string,
-  detail: string,
-): string {
+function getAccuracyHelp(exerciseType: string, detail: string): string {
   if (exerciseType === "vocabulary-recognition") {
     return `${detail} is the percentage of correct answers among all submitted recognition answers. For example, 80% means 8 out of 10 answers were correct.`;
   }
@@ -108,10 +100,7 @@ function getAccuracyHelp(
   return `${detail} is the percentage of correctly evaluated strokes among all evaluated strokes. For example, 80% means 8 out of 10 strokes were correct. This measures stroke performance, not the percentage of perfectly completed words.`;
 }
 
-function getActivityLevel(
-  attemptCount: number,
-  maxAttempts: number,
-): number {
+function getActivityLevel(attemptCount: number, maxAttempts: number): number {
   if (attemptCount === 0) {
     return 0;
   }
@@ -157,9 +146,7 @@ function buildActivityWeeks(
     return [];
   }
 
-  const firstActivityDate = new Date(
-    `${firstActivity.date}T00:00:00Z`,
-  );
+  const firstActivityDate = new Date(`${firstActivity.date}T00:00:00Z`);
 
   const currentWeekStart = getMonday(today);
 
@@ -200,8 +187,7 @@ function buildActivityWeeks(
     for (let dayIndex = 0; dayIndex < 7; dayIndex += 1) {
       const dateKey = cursor.toISOString().slice(0, 10);
 
-      const isWithinRange =
-        cursor >= firstActivityDate && cursor <= today;
+      const isWithinRange = cursor >= firstActivityDate && cursor <= today;
 
       if (isWithinRange) {
         const attemptCount = attemptsByDate.get(dateKey) ?? 0;
@@ -238,9 +224,7 @@ function buildActivityWeeks(
   return weeks;
 }
 
-function dateKeyFromWeek(
-  days: readonly (ActivityDay | null)[],
-): string {
+function dateKeyFromWeek(days: readonly (ActivityDay | null)[]): string {
   return days.find((day) => day !== null)?.date ?? "empty-week";
 }
 
@@ -269,9 +253,7 @@ function formatHskLevels(levels: readonly number[]): string {
   return levels.map((level) => `HSK ${level}`).join(" · ");
 }
 
-function getExerciseDescription(
-  exercise: ExerciseItemStatistics,
-): string {
+function getExerciseDescription(exercise: ExerciseItemStatistics): string {
   switch (exercise.exerciseType) {
     case "vocabulary-recognition":
       return `${exercise.correctCount} correct · ${exercise.incorrectCount} incorrect`;
@@ -282,9 +264,7 @@ function getExerciseDescription(
   }
 }
 
-function getExerciseAccuracy(
-  exercise: ExerciseItemStatistics,
-): number | null {
+function getExerciseAccuracy(exercise: ExerciseItemStatistics): number | null {
   switch (exercise.exerciseType) {
     case "vocabulary-recognition":
       return exercise.accuracyRate;
@@ -428,10 +408,7 @@ export function StatisticsPage() {
           onClick={() => void refreshStatistics()}
           disabled={isLoading}
         >
-          <RefreshCw
-            size={16}
-            className={isLoading ? styles.spinning : ""}
-          />
+          <RefreshCw size={16} className={isLoading ? styles.spinning : ""} />
           Refresh
         </button>
       </header>
@@ -451,9 +428,7 @@ export function StatisticsPage() {
           <strong className={styles.metricValue}>
             {overview.attemptCount.toLocaleString()}
           </strong>
-          <span className={styles.metricHint}>
-            Recorded exercise attempts
-          </span>
+          <span className={styles.metricHint}>Recorded exercise attempts</span>
         </article>
 
         <article className={styles.metricCard}>
@@ -464,9 +439,7 @@ export function StatisticsPage() {
           <strong className={styles.metricValue}>
             {overview.distinctItemCount.toLocaleString()}
           </strong>
-          <span className={styles.metricHint}>
-            Characters and vocabulary
-          </span>
+          <span className={styles.metricHint}>Characters and vocabulary</span>
         </article>
 
         <article className={styles.metricCard}>
@@ -517,92 +490,92 @@ export function StatisticsPage() {
             </div>
           ) : (
             <div className={styles.heatmapContainer}>
-  <div className={styles.heatmapScroll}>
-    <div className={styles.heatmap}>
-      <div className={styles.weekdayLabels} aria-hidden="true">
-        <span>Mon</span>
-        <span />
-        <span>Wed</span>
-        <span />
-        <span>Fri</span>
-        <span />
-        <span>Sun</span>
-      </div>
+              <div className={styles.heatmapScroll}>
+                <div className={styles.heatmap}>
+                  <div className={styles.weekdayLabels} aria-hidden="true">
+                    <span>Mon</span>
+                    <span />
+                    <span>Wed</span>
+                    <span />
+                    <span>Fri</span>
+                    <span />
+                    <span>Sun</span>
+                  </div>
 
-      <div className={styles.heatmapContent}>
-        <div
-          className={styles.monthLabels}
-          style={{
-            gridTemplateColumns: `repeat(${activityWeeks.length}, var(--heatmap-week-width))`,
-          }}
-          aria-hidden="true"
-        >
-          {activityWeeks.map((week) => (
-            <span key={week.key}>{week.monthLabel}</span>
-          ))}
-        </div>
+                  <div className={styles.heatmapContent}>
+                    <div
+                      className={styles.monthLabels}
+                      style={{
+                        gridTemplateColumns: `repeat(${activityWeeks.length}, var(--heatmap-week-width))`,
+                      }}
+                      aria-hidden="true"
+                    >
+                      {activityWeeks.map((week) => (
+                        <span key={week.key}>{week.monthLabel}</span>
+                      ))}
+                    </div>
 
-        <div
-          className={styles.activityWeeks}
-          style={{
-            gridTemplateColumns: `repeat(${activityWeeks.length}, var(--heatmap-week-width))`,
-          }}
-        >
-          {activityWeeks.map((week, weekIndex) => (
-            <div className={styles.activityWeek} key={week.key}>
-              {week.days.map((day, dayIndex) =>
-                day ? (
-                  <span
-                    className={styles.activityDay}
-                    data-level={day.level}
-                    data-tooltip={`${formatActivityDate(day.date)} · ${day.attemptCount} exercise ${day.attemptCount === 1 ? "attempt" : "attempts"}`}
-                    data-tooltip-align={
-                      weekIndex < 3
-                        ? "start"
-                        : weekIndex >= activityWeeks.length - 3
-                          ? "end"
-                          : "center"
-                    }
-                    tabIndex={0}
-                    key={day.date}
-                    aria-label={`${formatActivityDate(day.date)}: ${day.attemptCount} exercise ${day.attemptCount === 1 ? "attempt" : "attempts"}`}
-                  />
-                ) : (
-                  <span
-                    className={styles.activityDayPlaceholder}
-                    key={`empty-${week.key}-${dayIndex}`}
-                    aria-hidden="true"
-                  />
-                ),
-              )}
+                    <div
+                      className={styles.activityWeeks}
+                      style={{
+                        gridTemplateColumns: `repeat(${activityWeeks.length}, var(--heatmap-week-width))`,
+                      }}
+                    >
+                      {activityWeeks.map((week, weekIndex) => (
+                        <div className={styles.activityWeek} key={week.key}>
+                          {week.days.map((day, dayIndex) =>
+                            day ? (
+                              <span
+                                className={styles.activityDay}
+                                data-level={day.level}
+                                data-tooltip={`${formatActivityDate(day.date)} · ${day.attemptCount} exercise ${day.attemptCount === 1 ? "attempt" : "attempts"}`}
+                                data-tooltip-align={
+                                  weekIndex < 3
+                                    ? "start"
+                                    : weekIndex >= activityWeeks.length - 3
+                                      ? "end"
+                                      : "center"
+                                }
+                                tabIndex={0}
+                                key={day.date}
+                                aria-label={`${formatActivityDate(day.date)}: ${day.attemptCount} exercise ${day.attemptCount === 1 ? "attempt" : "attempts"}`}
+                              />
+                            ) : (
+                              <span
+                                className={styles.activityDayPlaceholder}
+                                key={`empty-${week.key}-${dayIndex}`}
+                                aria-hidden="true"
+                              />
+                            ),
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className={styles.heatmapFooter}>
+                <span className={styles.heatmapSummary}>
+                  {dailyActivity
+                    .reduce((total, day) => total + day.attemptCount, 0)
+                    .toLocaleString()}{" "}
+                  attempts recorded
+                </span>
+
+                <div className={styles.heatmapLegend}>
+                  <span>Less</span>
+                  {[0, 1, 2, 3, 4].map((level) => (
+                    <span
+                      className={styles.legendSquare}
+                      data-level={level}
+                      key={level}
+                    />
+                  ))}
+                  <span>More</span>
+                </div>
+              </div>
             </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div className={styles.heatmapFooter}>
-    <span className={styles.heatmapSummary}>
-      {dailyActivity
-        .reduce((total, day) => total + day.attemptCount, 0)
-        .toLocaleString()}{" "}
-      attempts recorded
-    </span>
-
-    <div className={styles.heatmapLegend}>
-      <span>Less</span>
-      {[0, 1, 2, 3, 4].map((level) => (
-        <span
-          className={styles.legendSquare}
-          data-level={level}
-          key={level}
-        />
-      ))}
-      <span>More</span>
-    </div>
-  </div>
-</div>
           )}
         </article>
 
@@ -615,10 +588,7 @@ export function StatisticsPage() {
                 Compare how often you practise and how accurately you perform.
               </p>
             </div>
-            <ChartNoAxesCombined
-              size={19}
-              className={styles.panelIcon}
-            />
+            <ChartNoAxesCombined size={19} className={styles.panelIcon} />
           </div>
 
           <div className={styles.activityList}>
@@ -713,9 +683,7 @@ export function StatisticsPage() {
       <section className={`${styles.panel} ${styles.focusPanel}`}>
         <div className={styles.focusHeading}>
           <div>
-            <span className={styles.panelEyebrow}>
-              PERSONAL PRACTICE PLAN
-            </span>
+            <span className={styles.panelEyebrow}>PERSONAL PRACTICE PLAN</span>
             <h2>What needs more practice?</h2>
             <p className={styles.panelSubtitle}>
               Your most challenging vocabulary, ranked independently for each
@@ -744,9 +712,7 @@ export function StatisticsPage() {
             Improving
           </span>
 
-          <span className={styles.rankingLimit}>
-            TOP 8 PER CATEGORY
-          </span>
+          <span className={styles.rankingLimit}>TOP 8 PER CATEGORY</span>
         </div>
 
         <div className={styles.exerciseSections}>
@@ -785,9 +751,7 @@ export function StatisticsPage() {
                   <div className={styles.sectionEmpty}>
                     <SectionIcon size={23} />
                     <strong>No data yet</strong>
-                    <span>
-                      Complete this exercise to build your ranking.
-                    </span>
+                    <span>Complete this exercise to build your ranking.</span>
                   </div>
                 ) : (
                   <ol className={styles.rankingList}>
@@ -834,8 +798,7 @@ export function StatisticsPage() {
                               </strong>
 
                               {display.traditional &&
-                                display.traditional !==
-                                  display.simplified && (
+                                display.traditional !== display.simplified && (
                                   <span>{display.traditional}</span>
                                 )}
                             </div>
@@ -922,12 +885,8 @@ export function StatisticsPage() {
       </section>
 
       <footer className={styles.pageFooter}>
-        <span>
-          First activity: {formatDateTime(overview.firstActivityAt)}
-        </span>
-        <span>
-          Last activity: {formatDateTime(overview.lastActivityAt)}
-        </span>
+        <span>First activity: {formatDateTime(overview.firstActivityAt)}</span>
+        <span>Last activity: {formatDateTime(overview.lastActivityAt)}</span>
       </footer>
     </main>
   );

@@ -1,4 +1,3 @@
-
 import type { LearningRecordService } from "../../../learning/application/services/LearningRecordService";
 
 import { aggregateLearningRecords } from "../../domain/aggregations/aggregateLearningRecords";

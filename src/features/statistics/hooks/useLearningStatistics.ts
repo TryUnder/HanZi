@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { statisticsService } from "../../../app/services/statisticsService";
@@ -18,8 +17,9 @@ function getErrorMessage(error: unknown): string {
 }
 
 export function useLearningStatistics(): UseLearningStatisticsResult {
-  const [statistics, setStatistics] =
-    useState<StatisticsDashboardData | null>(null);
+  const [statistics, setStatistics] = useState<StatisticsDashboardData | null>(
+    null,
+  );
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const operationIdRef = useRef(0);

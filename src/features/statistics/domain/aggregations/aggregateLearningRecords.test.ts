@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 
 import type { LearningRecord } from "../../../learning/domain/types";
@@ -212,9 +211,7 @@ describe("aggregateLearningRecords", () => {
   it("keeps recognition, guided writing and memory writing separate", () => {
     const result = aggregateLearningRecords(vocabularyExerciseRecords);
 
-    const vocabulary = result.items.find(
-      (item) => item.item.id === "hello",
-    );
+    const vocabulary = result.items.find((item) => item.item.id === "hello");
 
     expect(vocabulary).toBeDefined();
     expect(vocabulary?.exerciseStatistics).toHaveLength(3);
@@ -251,30 +248,26 @@ describe("aggregateLearningRecords", () => {
       ]),
     );
     const writingStatistics = vocabulary?.exerciseStatistics.find(
-  (statistics) => statistics.exerciseType === "writing-practice",
-);
+      (statistics) => statistics.exerciseType === "writing-practice",
+    );
 
-  const memoryStatistics = vocabulary?.exerciseStatistics.find(
-    (statistics) => statistics.exerciseType === "memory-writing",
-  );
+    const memoryStatistics = vocabulary?.exerciseStatistics.find(
+      (statistics) => statistics.exerciseType === "memory-writing",
+    );
 
-  expect(writingStatistics?.difficultyRate).toBeCloseTo(0.3);
-  expect(memoryStatistics?.difficultyRate).toBeCloseTo(0.6);
+    expect(writingStatistics?.difficultyRate).toBeCloseTo(0.3);
+    expect(memoryStatistics?.difficultyRate).toBeCloseTo(0.6);
   });
 
   it("does not count supporting character records as separate attempts", () => {
     const result = aggregateLearningRecords(vocabularyExerciseRecords);
 
-    const vocabulary = result.items.find(
-      (item) => item.item.id === "hello",
-    );
+    const vocabulary = result.items.find((item) => item.item.id === "hello");
 
     expect(result.overview.attemptCount).toBe(4);
     expect(vocabulary?.attemptCount).toBe(4);
 
-    const character = result.items.find(
-      (item) => item.item.id === "ni",
-    );
+    const character = result.items.find((item) => item.item.id === "ni");
 
     expect(character).toBeUndefined();
 

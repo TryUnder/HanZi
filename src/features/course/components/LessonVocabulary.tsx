@@ -1,7 +1,11 @@
-import { BookOpen, CheckCircle2 } from "lucide-react";
+import { BookOpen, Check, CheckCircle2, Plus } from "lucide-react";
+
 import { PronunciationPlayer } from "../../speaking/components/PronunciationPlayer";
+import { useLearningList } from "../../learning/presentation/hooks/useLearningList";
 import { VocabularyStrokeOrder } from "./VocabularyStrokeOrder";
+
 import type { ResolvedLessonItem } from "../application/services/lessonContentService";
+
 import styles from "./LessonVocabulary.module.css";
 
 interface LessonVocabularyProps {
@@ -9,6 +13,9 @@ interface LessonVocabularyProps {
 }
 
 export function LessonVocabulary({ items }: LessonVocabularyProps) {
+  const { isLoading, error, isInLearningList, isUpdating, toggleLearningItem } =
+    useLearningList();
+
   const vocabularyItems = items.filter(
     (item): item is Extract<ResolvedLessonItem, { kind: "vocabulary" }> =>
       item.kind === "vocabulary",
@@ -36,12 +43,23 @@ export function LessonVocabulary({ items }: LessonVocabularyProps) {
         <span className={styles.count}>{vocabularyItems.length} words</span>
       </header>
 
+      {error && (
+        <p className={styles.errorMessage} role="alert">
+          {error}
+        </p>
+      )}
+
       <div className={styles.wordList}>
         {vocabularyItems.map(({ reference, data }, index) => {
           const primaryReading = data.readings[0];
+          const inLearningList = isInLearningList(reference);
+          const updating = isUpdating(reference);
 
           return (
-            <article className={styles.wordCard} key={reference.id}>
+            <article
+              className={styles.wordCard}
+              key={`${reference.kind}:${reference.id}`}
+            >
               <div className={styles.wordNumber}>
                 {String(index + 1).padStart(2, "0")}
               </div>
@@ -95,6 +113,30 @@ export function LessonVocabulary({ items }: LessonVocabularyProps) {
                     </span>
                   )}
                 </div>
+
+                <button
+                  className={styles.learningButton}
+                  type="button"
+                  onClick={() => {
+                    void toggleLearningItem(reference);
+                  }}
+                  disabled={isLoading || updating}
+                  aria-pressed={inLearningList}
+                  aria-label={
+                    inLearningList
+                      ? `Remove ${data.simplified} from learning list`
+                      : `Add ${data.simplified} to learning list`
+                  }
+                >
+                  {inLearningList ? <Check size={15} /> : <Plus size={15} />}
+                  {isLoading
+                    ? "Loading..."
+                    : updating
+                      ? "Saving..."
+                      : inLearningList
+                        ? "Remove from learning list"
+                        : "Add to learning list"}
+                </button>
 
                 <VocabularyStrokeOrder word={data.simplified} />
               </div>

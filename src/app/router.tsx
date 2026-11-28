@@ -6,16 +6,22 @@ import { LoginPage } from "../features/auth/pages/LoginPage";
 
 import { DashboardPage } from "../features/dashboard/pages/DashboardPage";
 import { PlaceholderPage } from "../features/shared/pages/PlaceholderPage";
-import { LibraryPage } from "../features/library/pages/LibraryPage";
+
+import { LearningPage } from "../features/library/pages/LearningPage";
 import { VocabularyPage } from "../features/library/pages/VocabularyPage";
+
 import { WritingPage } from "../features/writing/pages/WritingPage";
 import SpeakingPage from "../features/speaking/pages/SpeakingPage";
+
 import { CoursesPage } from "../features/course/pages/CoursePage";
 import { CourseDetailPage } from "../features/course/pages/CourseDetailPage";
 import { LessonPage } from "../features/course/pages/LessonPage";
+
 import { PronunciationLabPage } from "../features/pronunciation/presentation/pages/PronunciationLabPage";
+
 import { ResetPasswordPage } from "../features/auth/pages/ResetPasswordPage";
 import { SetPasswordPage } from "../features/auth/pages/SetPasswordPage";
+
 import { SettingsPage } from "../features/settings/presentation/pages/SettingsPage";
 import { StatisticsPage } from "../features/statistics/pages/StatisticsPage";
 
@@ -51,9 +57,13 @@ export function AppRouter() {
 
           <Route
             path="/library"
-            element={<Navigate to="/library/characters" replace />}
+            element={<Navigate to="/library/learning" replace />}
           />
-          <Route path="/library/characters" element={<LibraryPage />} />
+          <Route
+            path="/library/characters"
+            element={<Navigate to="/library/learning" replace />}
+          />
+          <Route path="/library/learning" element={<LearningPage />} />
           <Route path="/library/vocabulary" element={<VocabularyPage />} />
 
           <Route

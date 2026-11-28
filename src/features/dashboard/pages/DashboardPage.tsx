@@ -1,4 +1,3 @@
-
 import { useMemo } from "react";
 import { Link } from "react-router";
 import {
@@ -15,7 +14,10 @@ import {
   Target,
 } from "lucide-react";
 
-import { getAllCourses, getLessonsByCourseId } from "../../course/repositories/courseRepository";
+import {
+  getAllCourses,
+  getLessonsByCourseId,
+} from "../../course/repositories/courseRepository";
 import { useLearningStatistics } from "../../statistics/hooks/useLearningStatistics";
 
 import styles from "./DashboardPage.module.css";
@@ -77,12 +79,8 @@ function getItemStatusLabel(status: "learning" | "needs-practice"): string {
   return status === "needs-practice" ? "Needs practice" : "Learning";
 }
 
-function getItemRoute(item: {
-  readonly kind: "character" | "vocabulary";
-}): string {
-  return item.kind === "character"
-    ? "/library/characters"
-    : "/library/vocabulary";
+function getItemRoute(): string {
+  return "/library/learning";
 }
 
 function MetricCard({
@@ -106,9 +104,7 @@ function MetricCard({
 
       <div className={styles.metricContent}>
         <span className={styles.metricLabel}>{label}</span>
-        <strong className={styles.metricValue}>
-          {value.toLocaleString()}
-        </strong>
+        <strong className={styles.metricValue}>{value.toLocaleString()}</strong>
         <span className={styles.metricDescription}>{description}</span>
       </div>
     </article>
@@ -120,19 +116,14 @@ function RecentActivity({
 }: {
   readonly activity: readonly RecentActivityDay[];
 }) {
-  const maxAttempts = Math.max(
-    1,
-    ...activity.map((day) => day.attemptCount),
-  );
+  const maxAttempts = Math.max(1, ...activity.map((day) => day.attemptCount));
 
   const totalAttempts = activity.reduce(
     (total, day) => total + day.attemptCount,
     0,
   );
 
-  const activeDays = activity.filter(
-    (day) => day.attemptCount > 0,
-  ).length;
+  const activeDays = activity.filter((day) => day.attemptCount > 0).length;
 
   return (
     <section className={styles.panel}>
@@ -170,9 +161,7 @@ function RecentActivity({
                 />
               </div>
 
-              <span className={styles.activityDayLabel}>
-                {day.label}
-              </span>
+              <span className={styles.activityDayLabel}>{day.label}</span>
             </div>
           );
         })}
@@ -196,7 +185,7 @@ function RecentActivity({
 function PracticeFocus({
   items,
 }: {
-readonly items: readonly DashboardItem[];
+  readonly items: readonly DashboardItem[];
 }) {
   if (items.length === 0) {
     return (
@@ -222,7 +211,7 @@ readonly items: readonly DashboardItem[];
             Add characters or vocabulary to your learning collection from the
             Library.
           </span>
-          <Link to="/library/characters" className={styles.textLink}>
+          <Link to="/library/learning" className={styles.textLink}>
             Explore the library <ArrowRight size={14} />
           </Link>
         </div>
@@ -255,7 +244,7 @@ readonly items: readonly DashboardItem[];
 
           return (
             <Link
-              to={getItemRoute(item.item)}
+              to={getItemRoute()}
               className={styles.practiceItem}
               key={`${item.item.kind}:${item.item.id}`}
             >
@@ -283,9 +272,7 @@ readonly items: readonly DashboardItem[];
               </div>
 
               <div className={styles.practiceStatus}>
-                <span data-status={status}>
-                  {getItemStatusLabel(status)}
-                </span>
+                <span data-status={status}>{getItemStatusLabel(status)}</span>
                 <ArrowUpRight size={15} />
               </div>
             </Link>
@@ -293,7 +280,7 @@ readonly items: readonly DashboardItem[];
         })}
       </div>
 
-      <Link to="/library/characters" className={styles.panelFooterLink}>
+      <Link to="/library/learning" className={styles.panelFooterLink}>
         Open learning library <ArrowRight size={14} />
       </Link>
     </section>
@@ -316,10 +303,10 @@ function LearningSpace({
       accent: "purple",
     },
     {
-      title: "Characters",
-      description: "Explore Chinese characters",
+      title: "Learning",
+      description: "Review your learning list",
       icon: BookOpen,
-      to: "/library/characters",
+      to: "/library/learning",
       accent: "green",
     },
     {
@@ -370,10 +357,7 @@ function LearningSpace({
                 <span>{destination.description}</span>
               </div>
 
-              <ArrowUpRight
-                size={16}
-                className={styles.destinationArrow}
-              />
+              <ArrowUpRight size={16} className={styles.destinationArrow} />
             </Link>
           );
         })}
@@ -391,8 +375,7 @@ export function DashboardPage() {
   const lessonCount = useMemo(
     () =>
       courses.reduce(
-        (total, course) =>
-          total + getLessonsByCourseId(course.id).length,
+        (total, course) => total + getLessonsByCourseId(course.id).length,
         0,
       ),
     [courses],
@@ -426,12 +409,8 @@ export function DashboardPage() {
         }
 
         return (
-          (b.lastAttemptAt
-            ? new Date(b.lastAttemptAt).getTime()
-            : 0) -
-          (a.lastAttemptAt
-            ? new Date(a.lastAttemptAt).getTime()
-            : 0)
+          (b.lastAttemptAt ? new Date(b.lastAttemptAt).getTime() : 0) -
+          (a.lastAttemptAt ? new Date(a.lastAttemptAt).getTime() : 0)
         );
       });
   }, [statistics]);
@@ -518,10 +497,7 @@ export function DashboardPage() {
             disabled={isLoading}
             aria-label="Refresh learning statistics"
           >
-            <RefreshCw
-              size={15}
-              className={isLoading ? styles.spinning : ""}
-            />
+            <RefreshCw size={15} className={isLoading ? styles.spinning : ""} />
             <span>Refresh</span>
           </button>
         </div>
@@ -559,10 +535,7 @@ export function DashboardPage() {
         <PracticeFocus items={practiceItems} />
       </div>
 
-      <LearningSpace
-        courseCount={courses.length}
-        lessonCount={lessonCount}
-      />
+      <LearningSpace courseCount={courses.length} lessonCount={lessonCount} />
 
       <footer className={styles.footer}>
         <span>HanZi Chinese Learning Studio</span>

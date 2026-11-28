@@ -1,4 +1,3 @@
-
 import { characters } from "../../../library/data/characters";
 import {
   getVocabularyById,
@@ -37,9 +36,7 @@ function createUnknownDisplay(
   };
 }
 
-function resolveCharacter(
-  id: string,
-): StatisticsItemDisplay | null {
+function resolveCharacter(id: string): StatisticsItemDisplay | null {
   const character = charactersById.get(id);
 
   if (!character) {
@@ -57,19 +54,14 @@ function resolveCharacter(
   };
 }
 
-function resolveVocabulary(
-  id: string,
-): StatisticsItemDisplay | null {
+function resolveVocabulary(id: string): StatisticsItemDisplay | null {
   const entry = getVocabularyById(id);
 
   if (!entry) {
     return null;
   }
 
-  const display = createVocabularyDisplay(
-    entry,
-    getVocabularyLearningData(id),
-  );
+  const display = createVocabularyDisplay(entry, getVocabularyLearningData(id));
 
   return {
     kind: "vocabulary",
