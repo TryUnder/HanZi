@@ -10,6 +10,7 @@ import {
 import { useAuth } from "../../../auth/hooks/useAuth";
 import { getDefaultHskLevel } from "../../domain/rules/userSettingsValidation";
 import { useUserSettings } from "../hooks/useUserSettings";
+import { getFlashcardsDailyNewLimit } from "../../../flashcards/domain/rules/flashcardDailyNewLimit";
 
 import styles from "./SettingsPage.module.css";
 
@@ -34,12 +35,31 @@ export function SettingsPage() {
   } = useUserSettings();
 
   const defaultHskLevel = getDefaultHskLevel(settings);
+  const dailyNewFlashcardsLimit = getFlashcardsDailyNewLimit(
+    settings ?? {},
+  );
 
   function handleDefaultHskLevelChange(value: string) {
     const nextLevel = value === "all" ? "all" : Number(value);
 
     void updateSettings({
       defaultHskLevel: nextLevel,
+    });
+  }
+
+  function handleDailyNewFlashcardsLimitChange(value: string) {
+    const nextLimit = Number(value);
+
+    if (
+      !Number.isInteger(nextLimit) ||
+      nextLimit < 0 ||
+      nextLimit > 50
+    ) {
+      return;
+    }
+
+    void updateSettings({
+      flashcardsDailyNewLimit: nextLimit,
     });
   }
 
@@ -141,6 +161,57 @@ export function SettingsPage() {
               {[1, 2, 3, 4, 5, 6].map((level) => (
                 <option key={level} value={level}>
                   HSK {level}
+                </option>
+              ))}
+            </select>
+
+            <span className={styles.preferenceStatus} aria-live="polite">
+              {isLoading
+                ? "Loading preference..."
+                : isSaving
+                  ? "Saving..."
+                  : error
+                    ? "Could not save preference"
+                    : "Saved to your account"}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <div className={styles.sectionIcon}>
+            <Settings2 size={18} />
+          </div>
+
+          <div>
+            <h2>Flashcards</h2>
+            <p>Control your daily spaced repetition workload.</p>
+          </div>
+        </div>
+
+        <div className={styles.settingsCard}>
+          <div className={styles.preferenceInfo}>
+            <strong>New flashcards per day</strong>
+            <p>
+              Set how many new flashcards can be introduced into My Learning
+              each day. Due reviews are always prioritized and are not limited
+              by this setting.
+            </p>
+          </div>
+
+          <div className={styles.preferenceControl}>
+            <select
+              value={dailyNewFlashcardsLimit}
+              onChange={(event) =>
+                handleDailyNewFlashcardsLimitChange(event.target.value)
+              }
+              disabled={isLoading || isSaving}
+              aria-label="New flashcards per day"
+            >
+              {Array.from({ length: 51 }, (_, limit) => (
+                <option key={limit} value={limit}>
+                  {limit}
                 </option>
               ))}
             </select>
