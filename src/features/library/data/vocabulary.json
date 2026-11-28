@@ -3976,6 +3976,33 @@
     "audioUrl": "/audio/hsk/cmn-%E4%B9%85.mp3"
   },
   {
+    "id": "vocab-4e48",
+    "simplified": "么",
+    "traditionalVariants": ["麼", "麽"],
+    "hskLevels": [1],
+    "readings": [
+      {
+        "pinyin": "me5",
+        "sourcePinyinVariants": ["me5"],
+        "entries": [
+          {
+            "traditional": "麼",
+            "definitions": [
+              "suffix, used to form interrogative 什麼|什么[shen2 me5], what?, indefinite 這麼|这么[zhe4 me5] thus, etc"
+            ]
+          },
+          {
+            "traditional": "麽",
+            "definitions": [
+              "variant of 麼|么[me5]"
+            ]
+          }
+        ]
+      }
+    ],
+    "audioUrl": null
+  },
+  {
     "id": "vocab-4e49-52a1",
     "simplified": "义务",
     "traditionalVariants": ["義務"],
@@ -6402,6 +6429,27 @@
       }
     ],
     "audioUrl": "/audio/hsk/cmn-%E4%BB%8A%E5%A4%A9.mp3"
+  },
+  {
+    "id": "vocab-4eca-5e74",
+    "simplified": "今年",
+    "traditionalVariants": ["今年"],
+    "hskLevels": [1],
+    "readings": [
+      {
+        "pinyin": "jin1 nian2",
+        "sourcePinyinVariants": ["jin1 nian2"],
+        "entries": [
+          {
+            "traditional": "今年",
+            "definitions": [
+              "this year"
+            ]
+          }
+        ]
+      }
+    ],
+    "audioUrl": "/audio/hsk/cmn-%E4%BB%8A%E5%B9%B4.mp3"
   },
   {
     "id": "vocab-4ecb-7ecd",
@@ -11383,6 +11431,28 @@
             "traditional": "儒家",
             "definitions": [
               "Confucian school, founded by Confucius 孔子[Kong3 zi3] (551-479 BC) and Mencius 孟子[Meng4 zi3] (c. 372-c. 289 BC)"
+            ]
+          }
+        ]
+      }
+    ],
+    "audioUrl": null
+  },
+  {
+    "id": "vocab-513f",
+    "simplified": "儿",
+    "traditionalVariants": ["兒"],
+    "hskLevels": [1],
+    "readings": [
+      {
+        "pinyin": "er2",
+        "sourcePinyinVariants": ["er2"],
+        "entries": [
+          {
+            "traditional": "兒",
+            "definitions": [
+              "child",
+              "son"
             ]
           }
         ]
@@ -28478,6 +28548,34 @@
       }
     ],
     "audioUrl": "/audio/hsk/cmn-%E5%9B%BA%E7%84%B6.mp3"
+  },
+  {
+    "id": "vocab-56fd",
+    "simplified": "国",
+    "traditionalVariants": ["國"],
+    "hskLevels": [1],
+    "readings": [
+      {
+        "pinyin": "guo2",
+        "sourcePinyinVariants": ["Guo2", "guo2"],
+        "entries": [
+          {
+            "traditional": "國",
+            "definitions": [
+              "country; nation; state",
+              "(bound form) national"
+            ]
+          },
+          {
+            "traditional": "國",
+            "definitions": [
+              "surname Guo"
+            ]
+          }
+        ]
+      }
+    ],
+    "audioUrl": "/audio/hsk/cmn-%E5%9B%BD.mp3"
   },
   {
     "id": "vocab-56fd-52a1-9662",
@@ -48530,6 +48628,43 @@
     "audioUrl": "/audio/hsk/cmn-%E6%89%92.mp3"
   },
   {
+    "id": "vocab-6253",
+    "simplified": "打",
+    "traditionalVariants": ["打"],
+    "hskLevels": [1],
+    "readings": [
+      {
+        "pinyin": "da3",
+        "sourcePinyinVariants": ["da3"],
+        "entries": [
+          {
+            "traditional": "打",
+            "definitions": [
+              "to hit; to strike",
+              "to fight",
+              "(in many expressions) a semantically light transitive verb used with various objects to form expressions with a wide range of meanings, e.g. 打傘|打伞[da3 san3] \"to hold an umbrella\", 打電話|打电话[da3 dian4 hua4] \"to make a phone call\", 打針|打针[da3 zhen1] \"to get an injection\"",
+              "(coll.) from; since"
+            ]
+          }
+        ]
+      },
+      {
+        "pinyin": "da2",
+        "sourcePinyinVariants": ["da2"],
+        "entries": [
+          {
+            "traditional": "打",
+            "definitions": [
+              "(loanword) dozen",
+              "Taiwan pr. [da3]"
+            ]
+          }
+        ]
+      }
+    ],
+    "audioUrl": "/audio/hsk/cmn-%E6%89%93.mp3"
+  },
+  {
     "id": "vocab-6253-4ea4-9053",
     "simplified": "打交道",
     "traditionalVariants": ["打交道"],
@@ -58899,6 +59034,27 @@
     "audioUrl": "/audio/hsk/cmn-%E6%97%A5%E8%AE%B0.mp3"
   },
   {
+    "id": "vocab-65e5-8bed",
+    "simplified": "日语",
+    "traditionalVariants": ["日語"],
+    "hskLevels": [1],
+    "readings": [
+      {
+        "pinyin": "ri4 yu3",
+        "sourcePinyinVariants": ["Ri4 yu3"],
+        "entries": [
+          {
+            "traditional": "日語",
+            "definitions": [
+              "Japanese language"
+            ]
+          }
+        ]
+      }
+    ],
+    "audioUrl": "/audio/hsk/cmn-%E6%97%A5%E8%AF%AD.mp3"
+  },
+  {
     "id": "vocab-65e7",
     "simplified": "旧",
     "traditionalVariants": ["舊"],
@@ -66271,6 +66427,27 @@
     "audioUrl": "/audio/hsk/cmn-%E6%B1%87%E7%8E%87.mp3"
   },
   {
+    "id": "vocab-6c49-5b57",
+    "simplified": "汉字",
+    "traditionalVariants": ["漢字"],
+    "hskLevels": [1],
+    "readings": [
+      {
+        "pinyin": "han4 zi4",
+        "sourcePinyinVariants": ["han4 zi4"],
+        "entries": [
+          {
+            "traditional": "漢字",
+            "definitions": [
+              "Chinese character(s)"
+            ]
+          }
+        ]
+      }
+    ],
+    "audioUrl": "/audio/hsk/cmn-%E6%B1%89%E5%AD%97.mp3"
+  },
+  {
     "id": "vocab-6c49-8bed",
     "simplified": "汉语",
     "traditionalVariants": ["漢語"],
@@ -67068,6 +67245,27 @@
       }
     ],
     "audioUrl": "/audio/hsk/cmn-%E6%B3%95%E5%BE%8B.mp3"
+  },
+  {
+    "id": "vocab-6cd5-8bed",
+    "simplified": "法语",
+    "traditionalVariants": ["法語"],
+    "hskLevels": [1],
+    "readings": [
+      {
+        "pinyin": "fa3 yu3",
+        "sourcePinyinVariants": ["Fa3 yu3"],
+        "entries": [
+          {
+            "traditional": "法語",
+            "definitions": [
+              "French (language)"
+            ]
+          }
+        ]
+      }
+    ],
+    "audioUrl": "/audio/hsk/cmn-%E6%B3%95%E8%AF%AD.mp3"
   },
   {
     "id": "vocab-6cd5-9662",
@@ -89684,6 +89882,27 @@
     "audioUrl": "/audio/hsk/cmn-%E8%8B%B1%E6%98%8E.mp3"
   },
   {
+    "id": "vocab-82f1-8bed",
+    "simplified": "英语",
+    "traditionalVariants": ["英語"],
+    "hskLevels": [1],
+    "readings": [
+      {
+        "pinyin": "ying1 yu3",
+        "sourcePinyinVariants": ["Ying1 yu3"],
+        "entries": [
+          {
+            "traditional": "英語",
+            "definitions": [
+              "English (language)"
+            ]
+          }
+        ]
+      }
+    ],
+    "audioUrl": "/audio/hsk/cmn-%E8%8B%B1%E8%AF%AD.mp3"
+  },
+  {
     "id": "vocab-82f1-96c4",
     "simplified": "英雄",
     "traditionalVariants": ["英雄"],
@@ -98366,6 +98585,29 @@
       }
     ],
     "audioUrl": null
+  },
+  {
+    "id": "vocab-8f66-7ad9",
+    "simplified": "车站",
+    "traditionalVariants": ["車站"],
+    "hskLevels": [1],
+    "readings": [
+      {
+        "pinyin": "che1 zhan4",
+        "sourcePinyinVariants": ["che1 zhan4"],
+        "entries": [
+          {
+            "traditional": "車站",
+            "definitions": [
+              "rail station",
+              "bus stop",
+              "CL:處|处[chu4],個|个[ge4]"
+            ]
+          }
+        ]
+      }
+    ],
+    "audioUrl": "/audio/hsk/cmn-%E8%BD%A6%E7%AB%99.mp3"
   },
   {
     "id": "vocab-8f68-9053",

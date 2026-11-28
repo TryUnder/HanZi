@@ -17,6 +17,20 @@ describe("resolveLessonItems", () => {
     expect(result.items.every((item) => item.kind === "vocabulary")).toBe(true);
   });
 
+  it("resolves all vocabulary references across all HSK 1 lessons", () => {
+    expect(hsk1Lessons.length).toBeGreaterThanOrEqual(6);
+
+    for (const lesson of hsk1Lessons) {
+      const result = resolveLessonItems(lesson.items);
+
+      expect(result.missingItems).toEqual([]);
+      expect(result.items).toHaveLength(lesson.items.length);
+      expect(result.items.every((item) => item.kind === "vocabulary")).toBe(
+        true,
+      );
+    }
+  });
+
   it("returns complete vocabulary data from Library", () => {
     const result = resolveLessonItems([
       { kind: "vocabulary", id: "vocab-6211" },
