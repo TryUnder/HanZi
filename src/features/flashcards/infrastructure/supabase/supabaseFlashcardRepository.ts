@@ -1,3 +1,4 @@
+
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { FlashcardRepository } from "../../application/ports/flashcardRepository";
@@ -92,7 +93,7 @@ export class SupabaseFlashcardRepository implements FlashcardRepository {
       return {
         ...flashcard,
         createdAt: new Date(row.created_at).toISOString(),
-        updatedAt: new Date(row.updated_at).toISOString(),
+        updatedAt: row.updated_at,
       };
     });
   }
