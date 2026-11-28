@@ -1,3 +1,4 @@
+
 .page {
   width: 100%;
   max-width: var(--content-max-width);
@@ -281,6 +282,37 @@
   overflow-wrap: anywhere;
 }
 
+
+.meaningToggle {
+  margin-top: 12px;
+  padding: 5px 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--color-brand-600);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.meaningToggle:hover {
+  background: var(--color-purple-background);
+}
+
+.meaningToggle svg {
+  transition: transform var(--transition-fast);
+}
+
+.meaningToggleExpanded {
+  transform: rotate(180deg);
+}
+
+
 .cardSecondary {
   margin-top: 13px;
   color: var(--color-brand-600);
@@ -427,6 +459,50 @@
   height: 64px;
   margin-bottom: 25px;
   border-radius: 50%;
+}
+
+.completionSchedule {
+  width: 100%;
+  max-width: 390px;
+  margin-top: 28px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  background: var(--color-purple-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.scheduleHeader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.scheduleHeader svg {
+  flex: 0 0 auto;
+  color: var(--color-brand-600);
+}
+
+.scheduleCountdown {
+  color: var(--color-text-heading);
+  font-size: clamp(25px, 5vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.scheduleHint {
+  max-width: 320px;
+  color: var(--color-text-muted);
+  font-size: 11px;
+  line-height: 1.6;
 }
 
 .completion .primaryButton {
@@ -583,6 +659,10 @@
 
   .completion {
     padding: 36px 22px;
+  }
+
+  .completionSchedule {
+    padding: 18px 15px;
   }
 }
 

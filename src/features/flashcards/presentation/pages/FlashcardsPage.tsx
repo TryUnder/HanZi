@@ -1,9 +1,11 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
   Check,
+  ChevronDown,
+  Clock3,
   RotateCcw,
   Sparkles,
 } from "lucide-react";
@@ -57,15 +59,45 @@ function getItemLabel(card: Flashcard): string {
   return card.item.kind === "character" ? "Character" : "Vocabulary";
 }
 
+function getNextReviewTimestamp(
+  cards: readonly Flashcard[],
+): number | null {
+  const timestamps = cards
+    .filter((card) => card.scheduler.reps > 0)
+    .map((card) => Date.parse(card.scheduler.dueAt))
+    .filter(Number.isFinite);
+
+  return timestamps.length > 0 ? Math.min(...timestamps) : null;
+}
+
+function formatCountdown(milliseconds: number): string {
+  const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
+
+  const days = Math.floor(totalSeconds / 86_400);
+  const hours = Math.floor((totalSeconds % 86_400) / 3_600);
+  const minutes = Math.floor((totalSeconds % 3_600) / 60);
+  const seconds = totalSeconds % 60;
+
+  if (days > 0) {
+    return `${days}d ${hours}h ${minutes}m`;
+  }
+
+  return [hours, minutes, seconds]
+    .map((value) => String(value).padStart(2, "0"))
+    .join(":");
+}
+
 export function FlashcardsPage() {
   const [study, setStudy] = useState<FlashcardStudySession | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isRevealed, setIsRevealed] = useState(false);
+  const [isMeaningExpanded, setIsMeaningExpanded] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pendingReview, setPendingReview] =
     useState<PreparedFlashcardReview | null>(null);
+  const [currentTime, setCurrentTime] = useState(Date.now());
 
   const currentCard = study?.cards[currentIndex] ?? null;
 
@@ -83,6 +115,29 @@ export function FlashcardsPage() {
     study && study.session.totalItems > 0
       ? (completedCount / study.session.totalItems) * 100
       : 0;
+
+  const nextReviewTimestamp = study
+    ? getNextReviewTimestamp(study.cards)
+    : null;
+
+  useEffect(() => {
+    if (!isCompleted || nextReviewTimestamp === null) {
+      return;
+    }
+
+    setCurrentTime(Date.now());
+
+    const intervalId = window.setInterval(() => {
+      setCurrentTime(Date.now());
+    }, 1000);
+
+    return () => window.clearInterval(intervalId);
+  }, [isCompleted, nextReviewTimestamp]);
+
+  const remainingTime =
+    nextReviewTimestamp === null
+      ? null
+      : nextReviewTimestamp - currentTime;
 
   async function handleStartSession() {
     setIsLoading(true);
@@ -103,6 +158,7 @@ export function FlashcardsPage() {
       setStudy(result);
       setCurrentIndex(0);
       setIsRevealed(false);
+      setIsMeaningExpanded(false);
       setPendingReview(null);
     } catch (cause) {
       setError(
@@ -135,10 +191,17 @@ export function FlashcardsPage() {
       setStudy({
         ...study,
         session: result.session,
+        cards: study.cards.map((card) =>
+          card.scheduler.cardId === result.flashcard.scheduler.cardId
+            ? result.flashcard
+            : card,
+        ),
       });
 
+      setCurrentTime(Date.now());
       setPendingReview(null);
       setIsRevealed(false);
+      setIsMeaningExpanded(false);
       setCurrentIndex((index) => index + 1);
     } catch (cause) {
       setError(
@@ -184,14 +247,40 @@ export function FlashcardsPage() {
     setStudy(null);
     setCurrentIndex(0);
     setIsRevealed(false);
+    setIsMeaningExpanded(false);
     setPendingReview(null);
     setError(null);
   }
 
-  function renderFace(face: NonNullable<typeof presentation>["front"]) {
+  function renderFace(
+    face: NonNullable<typeof presentation>["front"],
+    showFullMeaning = false,
+  ) {
+    const displayedPrimary =
+      showFullMeaning || !face.preview ? face.primary : face.preview;
+
+    const canExpandMeaning = face.preview !== null;
+
     return (
       <>
-        <div className={styles.cardPrimary}>{face.primary}</div>
+        <div className={styles.cardPrimary}>{displayedPrimary}</div>
+
+        {canExpandMeaning && (
+          <button
+            type="button"
+            className={styles.meaningToggle}
+            onClick={() => setIsMeaningExpanded((expanded) => !expanded)}
+            aria-expanded={isMeaningExpanded}
+          >
+            {isMeaningExpanded ? "Show less" : "Show full meaning"}
+            <ChevronDown
+              size={15}
+              className={
+                isMeaningExpanded ? styles.meaningToggleExpanded : undefined
+              }
+            />
+          </button>
+        )}
 
         {face.secondary && (
           <div className={styles.cardSecondary}>{face.secondary}</div>
@@ -357,6 +446,7 @@ export function FlashcardsPage() {
 
                 {renderFace(
                   isRevealed ? presentation.back : presentation.front,
+                  isMeaningExpanded,
                 )}
               </div>
             </article>
@@ -428,6 +518,47 @@ export function FlashcardsPage() {
             You have reviewed all {study.session.totalItems} flashcards in this
             session.
           </p>
+
+          <div className={styles.completionSchedule}>
+            <div className={styles.scheduleHeader}>
+              <Clock3 size={19} />
+              <strong>Next review</strong>
+            </div>
+
+            {remainingTime === null ? (
+              <p>
+                No scheduled reviews yet. Your next review will appear here
+                after you rate a flashcard.
+              </p>
+            ) : remainingTime <= 0 ? (
+              <>
+                <strong className={styles.scheduleCountdown}>
+                  Ready to review now
+                </strong>
+                <p>Your next scheduled flashcard is ready.</p>
+              </>
+            ) : (
+              <>
+                <strong className={styles.scheduleCountdown}>
+                  {formatCountdown(remainingTime)}
+                </strong>
+                <p>
+                  {new Date(nextReviewTimestamp!).toLocaleString(undefined, {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })}
+                </p>
+              </>
+            )}
+          </div>
+
+          <div className={styles.scheduleHint}>
+            <Sparkles size={16} />
+            <span>
+              New cards may become available after your daily limit resets at
+              midnight.
+            </span>
+          </div>
 
           <button
             type="button"
