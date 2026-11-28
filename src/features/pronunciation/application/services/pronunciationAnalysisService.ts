@@ -15,7 +15,7 @@ import type { PhonemizationErrorCode } from "../../domain/services/pinyinPhonemi
 import { phonemizePronunciation } from "../../domain/services/pinyinPhonemizer";
 import type { ToneRealizationError } from "../../domain/services/toneRealizationService";
 import { realizeWordPronunciation } from "../../domain/services/toneRealizationService";
-import { analyzeSyllablePitch } from "../../domain/services/syllablePitchAnalysisService";
+import { analyzePitchWithRecovery } from "./pitchRecoveryService";
 import type { SyllableAlignmentErrorCode } from "../../domain/services/syllableAlignmentService";
 import { mapAlignmentToSyllables } from "../../domain/services/syllableAlignmentService";
 
@@ -26,7 +26,7 @@ import {
 import type { AudioDecodingErrorCode } from "../../infrastructure/charsiu/charsiuAudioDecoder";
 import { alignRecordingToPronunciation } from "../../infrastructure/charsiu/charsiuForcedAligner";
 import { getCharsiuModel } from "../../infrastructure/charsiu/charsiuModelProvider";
-import { detectPitch } from "../../infrastructure/audio/pitchDetectionService";
+
 
 export type PronunciationAnalysisError =
   | {
@@ -144,10 +144,8 @@ function analyzeTone(
 
   try {
     // The audio decoder always returns mono 16 kHz audio.
-    const pitchFrames = detectPitch(waveform, 16_000);
-
-    const pitchAnalysis = analyzeSyllablePitch(
-      pitchFrames,
+    const pitchAnalysis = analyzePitchWithRecovery(
+      waveform,
       syllableAlignment.syllables,
     );
 
