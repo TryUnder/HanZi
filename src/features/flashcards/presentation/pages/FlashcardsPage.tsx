@@ -15,7 +15,10 @@ import { flashcardSessionService } from "../../../../app/services/flashcardSessi
 
 import type { Flashcard } from "../../domain/types/flashcard";
 import type { FlashcardRating } from "../../domain/types/flashcardReview";
-import type { FlashcardStudySession } from "../../application/services/FlashcardSessionService";
+import type {
+  FlashcardStudySession,
+  MyLearningAvailability,
+} from "../../application/services/FlashcardSessionService";
 import type { PreparedFlashcardReview } from "../../application/services/FlashcardService";
 
 import { resolveFlashcardPresentation } from "../models/flashcardPresentation";
@@ -48,6 +51,9 @@ const RATINGS: readonly {
     description: "Remembered instantly",
   },
 ];
+
+const FLASHCARD_AVAILABILITY_CHANGED_EVENT =
+  "flashcards:availability-changed";
 
 function getDirectionLabel(card: Flashcard): string {
   return card.direction === "chinese-to-meaning"
@@ -87,8 +93,16 @@ function formatCountdown(milliseconds: number): string {
     .join(":");
 }
 
+function notifyFlashcardAvailabilityChanged(): void {
+  window.dispatchEvent(
+    new CustomEvent(FLASHCARD_AVAILABILITY_CHANGED_EVENT),
+  );
+}
+
 export function FlashcardsPage() {
   const [study, setStudy] = useState<FlashcardStudySession | null>(null);
+  const [availability, setAvailability] =
+    useState<MyLearningAvailability | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isRevealed, setIsRevealed] = useState(false);
   const [isMeaningExpanded, setIsMeaningExpanded] = useState(false);
@@ -116,12 +130,37 @@ export function FlashcardsPage() {
       ? (completedCount / study.session.totalItems) * 100
       : 0;
 
-  const nextReviewTimestamp = study
-    ? getNextReviewTimestamp(study.cards)
-    : null;
+  const nextReviewTimestamp = availability
+    ? availability.nextReviewAt
+      ? Date.parse(availability.nextReviewAt)
+      : null
+    : study
+      ? getNextReviewTimestamp(study.cards)
+      : null;
+
+  const remainingTime =
+    nextReviewTimestamp === null
+      ? null
+      : nextReviewTimestamp - currentTime;
+
+  async function refreshAvailability(): Promise<void> {
+    try {
+      const service = await flashcardSessionService;
+      const result = await service.getMyLearningAvailability();
+
+      setAvailability(result);
+      setCurrentTime(Date.now());
+    } catch {
+      setAvailability(null);
+    }
+  }
 
   useEffect(() => {
-    if (!isCompleted || nextReviewTimestamp === null) {
+    void refreshAvailability();
+  }, []);
+
+  useEffect(() => {
+    if (nextReviewTimestamp === null) {
       return;
     }
 
@@ -132,12 +171,7 @@ export function FlashcardsPage() {
     }, 1000);
 
     return () => window.clearInterval(intervalId);
-  }, [isCompleted, nextReviewTimestamp]);
-
-  const remainingTime =
-    nextReviewTimestamp === null
-      ? null
-      : nextReviewTimestamp - currentTime;
+  }, [nextReviewTimestamp]);
 
   async function handleStartSession() {
     setIsLoading(true);
@@ -149,6 +183,9 @@ export function FlashcardsPage() {
 
       if (!result) {
         setStudy(null);
+        await refreshAvailability();
+        notifyFlashcardAvailabilityChanged();
+
         setError(
           "There are no eligible flashcards yet. Add items to your Learning List and try again.",
         );
@@ -160,6 +197,9 @@ export function FlashcardsPage() {
       setIsRevealed(false);
       setIsMeaningExpanded(false);
       setPendingReview(null);
+
+      await refreshAvailability();
+      notifyFlashcardAvailabilityChanged();
     } catch (cause) {
       setError(
         cause instanceof Error
@@ -203,6 +243,9 @@ export function FlashcardsPage() {
       setIsRevealed(false);
       setIsMeaningExpanded(false);
       setCurrentIndex((index) => index + 1);
+
+      await refreshAvailability();
+      notifyFlashcardAvailabilityChanged();
     } catch (cause) {
       setError(
         cause instanceof Error
@@ -250,6 +293,8 @@ export function FlashcardsPage() {
     setIsMeaningExpanded(false);
     setPendingReview(null);
     setError(null);
+
+    void refreshAvailability();
   }
 
   function renderFace(
@@ -270,13 +315,13 @@ export function FlashcardsPage() {
             type="button"
             className={styles.meaningToggle}
             onClick={() => setIsMeaningExpanded((expanded) => !expanded)}
-            aria-expanded={isMeaningExpanded}
+            aria-expanded={showFullMeaning}
           >
-            {isMeaningExpanded ? "Show less" : "Show full meaning"}
+            {showFullMeaning ? "Show less" : "Show full meaning"}
             <ChevronDown
               size={15}
               className={
-                isMeaningExpanded ? styles.meaningToggleExpanded : undefined
+                showFullMeaning ? styles.meaningToggleExpanded : undefined
               }
             />
           </button>
@@ -300,6 +345,43 @@ export function FlashcardsPage() {
           </div>
         )}
       </>
+    );
+  }
+
+  function renderNextReviewSchedule() {
+    return (
+      <div className={styles.completionSchedule}>
+        <div className={styles.scheduleHeader}>
+          <Clock3 size={19} />
+          <strong>Next review</strong>
+        </div>
+
+        {remainingTime === null ? (
+          <p>
+            No scheduled reviews yet. Your next review will appear here after
+            you rate a flashcard.
+          </p>
+        ) : remainingTime <= 0 ? (
+          <>
+            <strong className={styles.scheduleCountdown}>
+              Ready to review now
+            </strong>
+            <p>Your next scheduled flashcard is ready.</p>
+          </>
+        ) : (
+          <>
+            <strong className={styles.scheduleCountdown}>
+              {formatCountdown(remainingTime)}
+            </strong>
+            <p>
+              {new Date(nextReviewTimestamp!).toLocaleString(undefined, {
+                dateStyle: "medium",
+                timeStyle: "short",
+              })}
+            </p>
+          </>
+        )}
+      </div>
     );
   }
 
@@ -366,6 +448,8 @@ export function FlashcardsPage() {
               <span>Your session progress is saved</span>
             </div>
           </div>
+
+          {renderNextReviewSchedule()}
 
           <button
             type="button"
@@ -460,7 +544,10 @@ export function FlashcardsPage() {
             <button
               type="button"
               className={styles.primaryButton}
-              onClick={() => setIsRevealed(true)}
+              onClick={() => {
+                setIsMeaningExpanded(false);
+                setIsRevealed(true);
+              }}
               disabled={isSaving}
             >
               Reveal answer
@@ -519,38 +606,7 @@ export function FlashcardsPage() {
             session.
           </p>
 
-          <div className={styles.completionSchedule}>
-            <div className={styles.scheduleHeader}>
-              <Clock3 size={19} />
-              <strong>Next review</strong>
-            </div>
-
-            {remainingTime === null ? (
-              <p>
-                No scheduled reviews yet. Your next review will appear here
-                after you rate a flashcard.
-              </p>
-            ) : remainingTime <= 0 ? (
-              <>
-                <strong className={styles.scheduleCountdown}>
-                  Ready to review now
-                </strong>
-                <p>Your next scheduled flashcard is ready.</p>
-              </>
-            ) : (
-              <>
-                <strong className={styles.scheduleCountdown}>
-                  {formatCountdown(remainingTime)}
-                </strong>
-                <p>
-                  {new Date(nextReviewTimestamp!).toLocaleString(undefined, {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  })}
-                </p>
-              </>
-            )}
-          </div>
+          {renderNextReviewSchedule()}
 
           <div className={styles.scheduleHint}>
             <Sparkles size={16} />
@@ -575,6 +631,8 @@ export function FlashcardsPage() {
         <section className={styles.completion}>
           <h2>No pending cards</h2>
           <p>Your session has no remaining cards to review.</p>
+
+          {renderNextReviewSchedule()}
 
           <button
             type="button"
