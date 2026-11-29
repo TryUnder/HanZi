@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   GraduationCap,
@@ -30,8 +29,7 @@ const navigation = [
   { label: "Library", path: "/library", icon: Library },
 ];
 
-const FLASHCARD_AVAILABILITY_CHANGED_EVENT =
-  "flashcards:availability-changed";
+const FLASHCARD_AVAILABILITY_CHANGED_EVENT = "flashcards:availability-changed";
 
 export function Sidebar({ isOpen, onNavigate }: SidebarProps) {
   const { user, signOut } = useAuth();
@@ -121,15 +119,17 @@ export function Sidebar({ isOpen, onNavigate }: SidebarProps) {
             <Icon size={19} strokeWidth={1.8} />
             <span>{label}</span>
 
-            {label === "Flashcards" && flashcardCount !== null && flashcardCount > 0 && (
-              <span
-                className={styles.navCount}
-                aria-label={`${flashcardCount} flashcards available`}
-                title={`${flashcardCount} flashcards available`}
-              >
-                {flashcardCount}
-              </span>
-            )}
+            {label === "Flashcards" &&
+              flashcardCount !== null &&
+              flashcardCount > 0 && (
+                <span
+                  className={styles.navCount}
+                  aria-label={`${flashcardCount} flashcards available`}
+                  title={`${flashcardCount} flashcards available`}
+                >
+                  {flashcardCount}
+                </span>
+              )}
           </NavLink>
         ))}
       </nav>

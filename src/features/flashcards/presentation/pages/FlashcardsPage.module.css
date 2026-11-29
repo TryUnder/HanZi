@@ -1,4 +1,3 @@
-
 .page {
   width: 100%;
   max-width: var(--content-max-width);
@@ -282,7 +281,6 @@
   overflow-wrap: anywhere;
 }
 
-
 .meaningToggle {
   margin-top: 12px;
   padding: 5px 9px;
@@ -311,7 +309,6 @@
 .meaningToggleExpanded {
   transform: rotate(180deg);
 }
-
 
 .cardSecondary {
   margin-top: 13px;

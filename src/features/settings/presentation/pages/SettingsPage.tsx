@@ -35,9 +35,7 @@ export function SettingsPage() {
   } = useUserSettings();
 
   const defaultHskLevel = getDefaultHskLevel(settings);
-  const dailyNewFlashcardsLimit = getFlashcardsDailyNewLimit(
-    settings ?? {},
-  );
+  const dailyNewFlashcardsLimit = getFlashcardsDailyNewLimit(settings ?? {});
 
   function handleDefaultHskLevelChange(value: string) {
     const nextLevel = value === "all" ? "all" : Number(value);
@@ -50,11 +48,7 @@ export function SettingsPage() {
   function handleDailyNewFlashcardsLimitChange(value: string) {
     const nextLimit = Number(value);
 
-    if (
-      !Number.isInteger(nextLimit) ||
-      nextLimit < 0 ||
-      nextLimit > 50
-    ) {
+    if (!Number.isInteger(nextLimit) || nextLimit < 0 || nextLimit > 50) {
       return;
     }
 

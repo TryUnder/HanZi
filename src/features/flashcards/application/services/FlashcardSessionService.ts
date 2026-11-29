@@ -1,4 +1,3 @@
-
 import { getLatestLearningStatuses } from "../../../learning/domain/rules/getLatestLearningStatuses";
 import type { LearningItemReference } from "../../../learning/domain/types/learningItem";
 import type { LearningRecordService } from "../../../learning/application/services/LearningRecordService";
@@ -381,8 +380,8 @@ export class FlashcardSessionService {
     );
 
     let cardsForNextReview = eligibleExistingCards;
-    let dueReviewCount = 0;
-    let newAvailableCount = 0;
+    let dueReviewCount: number;
+    let newAvailableCount: number;
 
     if (activeSession) {
       const queue = getMyLearningQueue(activeSession);

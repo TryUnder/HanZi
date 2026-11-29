@@ -1,4 +1,3 @@
-
 import type { LearningItemReference } from "../../../learning/domain/types/learningItem";
 import type { FlashcardDirection } from "../../domain/types/flashcardDirection";
 
@@ -41,10 +40,7 @@ function createMeaningPreview(meanings: readonly string[]): string | null {
     return `${previewText}${hasMoreEntries || previewText.length < fullText.length ? "…" : ""}`;
   }
 
-  const truncatedText = previewText.slice(
-    0,
-    MEANING_PREVIEW_MAX_LENGTH - 1,
-  );
+  const truncatedText = previewText.slice(0, MEANING_PREVIEW_MAX_LENGTH - 1);
 
   const lastWordBoundary = truncatedText.lastIndexOf(" ");
   const safeText =

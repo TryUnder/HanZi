@@ -21,6 +21,7 @@ import type {
   WritingMistakeEvent,
 } from "../../../writing/types/writing";
 import type { ResolvedLessonItem } from "../../application/services/lessonContentService";
+import { shuffle } from "../../utils/shuffle";
 import styles from "./VocabularyWritingExercise.module.css";
 
 interface VocabularyWritingExerciseProps {
@@ -228,7 +229,7 @@ export function VocabularyWritingExercise({
 
       setMasteredWordIds(previouslyMastered);
       setAttemptedWordIds(new Set());
-      await beginQueue(vocabularyItems);
+      await beginQueue(shuffle(vocabularyItems));
     } catch {
       setSaveError("Writing history could not be loaded. Please try again.");
     } finally {
@@ -237,7 +238,7 @@ export function VocabularyWritingExercise({
   };
 
   const startFailedWordsAgain = () => {
-    void beginQueue(failedWords);
+    void beginQueue(shuffle(failedWords));
   };
 
   const advanceToNextWord = useCallback(() => {

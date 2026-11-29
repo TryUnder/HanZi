@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   ArrowLeft,
@@ -52,8 +51,13 @@ const RATINGS: readonly {
   },
 ];
 
-const FLASHCARD_AVAILABILITY_CHANGED_EVENT =
-  "flashcards:availability-changed";
+const FLASHCARD_AVAILABILITY_CHANGED_EVENT = "flashcards:availability-changed";
+
+const INITIAL_CURRENT_TIME = Date.now();
+
+function getCurrentTimestamp(): number {
+  return Date.now();
+}
 
 function getDirectionLabel(card: Flashcard): string {
   return card.direction === "chinese-to-meaning"
@@ -65,9 +69,7 @@ function getItemLabel(card: Flashcard): string {
   return card.item.kind === "character" ? "Character" : "Vocabulary";
 }
 
-function getNextReviewTimestamp(
-  cards: readonly Flashcard[],
-): number | null {
+function getNextReviewTimestamp(cards: readonly Flashcard[]): number | null {
   const timestamps = cards
     .filter((card) => card.scheduler.reps > 0)
     .map((card) => Date.parse(card.scheduler.dueAt))
@@ -94,9 +96,7 @@ function formatCountdown(milliseconds: number): string {
 }
 
 function notifyFlashcardAvailabilityChanged(): void {
-  window.dispatchEvent(
-    new CustomEvent(FLASHCARD_AVAILABILITY_CHANGED_EVENT),
-  );
+  window.dispatchEvent(new CustomEvent(FLASHCARD_AVAILABILITY_CHANGED_EVENT));
 }
 
 export function FlashcardsPage() {
@@ -111,7 +111,7 @@ export function FlashcardsPage() {
   const [error, setError] = useState<string | null>(null);
   const [pendingReview, setPendingReview] =
     useState<PreparedFlashcardReview | null>(null);
-  const [currentTime, setCurrentTime] = useState(Date.now());
+  const [currentTime, setCurrentTime] = useState(INITIAL_CURRENT_TIME);
 
   const currentCard = study?.cards[currentIndex] ?? null;
 
@@ -139,9 +139,7 @@ export function FlashcardsPage() {
       : null;
 
   const remainingTime =
-    nextReviewTimestamp === null
-      ? null
-      : nextReviewTimestamp - currentTime;
+    nextReviewTimestamp === null ? null : nextReviewTimestamp - currentTime;
 
   async function refreshAvailability(): Promise<void> {
     try {
@@ -149,14 +147,18 @@ export function FlashcardsPage() {
       const result = await service.getMyLearningAvailability();
 
       setAvailability(result);
-      setCurrentTime(Date.now());
+      setCurrentTime(getCurrentTimestamp());
     } catch {
       setAvailability(null);
     }
   }
 
   useEffect(() => {
-    void refreshAvailability();
+    const timeoutId = window.setTimeout(() => {
+      void refreshAvailability();
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
   }, []);
 
   useEffect(() => {
@@ -164,10 +166,8 @@ export function FlashcardsPage() {
       return;
     }
 
-    setCurrentTime(Date.now());
-
     const intervalId = window.setInterval(() => {
-      setCurrentTime(Date.now());
+      setCurrentTime(getCurrentTimestamp());
     }, 1000);
 
     return () => window.clearInterval(intervalId);
@@ -238,7 +238,6 @@ export function FlashcardsPage() {
         ),
       });
 
-      setCurrentTime(Date.now());
       setPendingReview(null);
       setIsRevealed(false);
       setIsMeaningExpanded(false);

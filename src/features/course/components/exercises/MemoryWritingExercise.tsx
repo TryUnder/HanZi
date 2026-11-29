@@ -16,6 +16,7 @@ import type {
   WritingMistakeEvent,
 } from "../../../writing/types/writing";
 import type { ResolvedLessonItem } from "../../application/services/lessonContentService";
+import { shuffle } from "../../utils/shuffle";
 import styles from "./MemoryWritingExercise.module.css";
 
 interface MemoryWritingExerciseProps {
@@ -51,6 +52,8 @@ export function MemoryWritingExercise({
     [items],
   );
 
+  const [activeWords, setActiveWords] =
+    useState<readonly VocabularyItem[]>(vocabularyItems);
   const [phase, setPhase] = useState<ExercisePhase>("ready");
   const [wordIndex, setWordIndex] = useState(0);
   const [characterIndex, setCharacterIndex] = useState(0);
@@ -69,7 +72,7 @@ export function MemoryWritingExercise({
   const strokeMistakesRef = useRef<Map<number, number>>(new Map());
   const pendingAttemptRef = useRef<PendingMemoryAttempt | null>(null);
 
-  const currentWord = vocabularyItems[wordIndex];
+  const currentWord = activeWords[wordIndex];
 
   const wordCharacters = currentWord
     ? Array.from(currentWord.data.simplified)
@@ -83,6 +86,7 @@ export function MemoryWritingExercise({
   const currentMeaning = currentWord?.data.meanings[0] ?? "Meaning unavailable";
 
   const beginExercise = () => {
+    setActiveWords(shuffle(vocabularyItems));
     setWordIndex(0);
     setCharacterIndex(0);
     setCharacterResults([]);
@@ -226,7 +230,7 @@ export function MemoryWritingExercise({
       return;
     }
 
-    if (wordIndex + 1 >= vocabularyItems.length) {
+    if (wordIndex + 1 >= activeWords.length) {
       setPhase("completed");
       return;
     }
@@ -321,7 +325,7 @@ export function MemoryWritingExercise({
     phase === "word-completed" ? 1 : characterIndex / wordCharacters.length;
 
   const progress =
-    ((wordIndex + currentWordProgress) / vocabularyItems.length) * 100;
+    ((wordIndex + currentWordProgress) / activeWords.length) * 100;
 
   return (
     <section className={styles.section}>
@@ -333,7 +337,7 @@ export function MemoryWritingExercise({
           </div>
 
           <span className={styles.progressLabel}>
-            {wordIndex + 1} / {vocabularyItems.length} words
+            {wordIndex + 1} / {activeWords.length} words
           </span>
         </div>
 
@@ -429,7 +433,7 @@ export function MemoryWritingExercise({
               disabled={isSaving || hasPendingAttempt}
               onClick={handleNextWord}
             >
-              {wordIndex + 1 < vocabularyItems.length
+              {wordIndex + 1 < activeWords.length
                 ? "Next word"
                 : "Finish exercise"}
               <ArrowRight size={16} />
