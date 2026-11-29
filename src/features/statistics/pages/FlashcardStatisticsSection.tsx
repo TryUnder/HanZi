@@ -7,6 +7,7 @@ import type {
 import { resolveStatisticsItemDisplay } from "../application/resolvers/resolveStatisticsItemDisplay";
 
 import styles from "./FlashcardStatisticsSection.module.css";
+import heatmapStyles from "./StatisticsPage.module.css";
 
 interface FlashcardStatisticsSectionProps {
   readonly statistics: FlashcardLearningStatistics;
@@ -471,10 +472,13 @@ export function FlashcardStatisticsSection({
             No flashcard review activity has been recorded yet.
           </div>
         ) : (
-          <div className={styles.heatmapContainer}>
-            <div className={styles.heatmapScroll}>
-              <div className={styles.heatmap}>
-                <div className={styles.weekdayLabels} aria-hidden="true">
+          <div className={heatmapStyles.heatmapContainer}>
+            <div className={heatmapStyles.heatmapScroll}>
+              <div className={heatmapStyles.heatmap}>
+                <div
+                  className={heatmapStyles.weekdayLabels}
+                  aria-hidden="true"
+                >
                   <span>Mon</span>
                   <span />
                   <span>Wed</span>
@@ -484,11 +488,11 @@ export function FlashcardStatisticsSection({
                   <span>Sun</span>
                 </div>
 
-                <div className={styles.heatmapContent}>
+                <div className={heatmapStyles.heatmapContent}>
                   <div
-                    className={styles.monthLabels}
+                    className={heatmapStyles.monthLabels}
                     style={{
-                      gridTemplateColumns: `repeat(${activityWeeks.length}, var(--flashcard-week-width))`,
+                      gridTemplateColumns: `repeat(${activityWeeks.length}, var(--heatmap-week-width))`,
                     }}
                     aria-hidden="true"
                   >
@@ -498,17 +502,20 @@ export function FlashcardStatisticsSection({
                   </div>
 
                   <div
-                    className={styles.activityWeeks}
+                    className={heatmapStyles.activityWeeks}
                     style={{
-                      gridTemplateColumns: `repeat(${activityWeeks.length}, var(--flashcard-week-width))`,
+                      gridTemplateColumns: `repeat(${activityWeeks.length}, var(--heatmap-week-width))`,
                     }}
                   >
                     {activityWeeks.map((week, weekIndex) => (
-                      <div className={styles.activityWeek} key={week.key}>
+                      <div
+                        className={heatmapStyles.activityWeek}
+                        key={week.key}
+                      >
                         {week.days.map((day, dayIndex) =>
                           day ? (
                             <span
-                              className={styles.activityDay}
+                              className={heatmapStyles.activityDay}
                               data-level={day.level}
                               data-tooltip={`${formatActivityDate(day.date)} · ${day.reviewCount} ${day.reviewCount === 1 ? "review" : "reviews"}`}
                               data-tooltip-align={
@@ -524,7 +531,7 @@ export function FlashcardStatisticsSection({
                             />
                           ) : (
                             <span
-                              className={styles.activityDayPlaceholder}
+                              className={heatmapStyles.activityDayPlaceholder}
                               key={`empty-${week.key}-${dayIndex}`}
                               aria-hidden="true"
                             />
@@ -537,16 +544,16 @@ export function FlashcardStatisticsSection({
               </div>
             </div>
 
-            <div className={styles.heatmapFooter}>
-              <span className={styles.heatmapSummary}>
+            <div className={heatmapStyles.heatmapFooter}>
+              <span className={heatmapStyles.heatmapSummary}>
                 {formatNumber(totalActivityReviews)} reviews recorded
               </span>
 
-              <div className={styles.heatmapLegend}>
+              <div className={heatmapStyles.heatmapLegend}>
                 <span>Less</span>
                 {[0, 1, 2, 3, 4].map((level) => (
                   <span
-                    className={styles.legendSquare}
+                    className={heatmapStyles.legendSquare}
                     data-level={level}
                     key={level}
                   />
