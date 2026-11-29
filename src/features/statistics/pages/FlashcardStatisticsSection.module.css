@@ -622,3 +622,233 @@
     transition: none;
   }
 }
+
+
+/* GitHub-style review activity heatmap */
+
+.heatmapContainer {
+  width: 100%;
+  min-width: 0;
+}
+
+.heatmapScroll {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0 8px;
+  scrollbar-width: thin;
+}
+
+.heatmap {
+  display: flex;
+  align-items: flex-start;
+  width: max-content;
+  min-width: 0;
+  gap: 8px;
+}
+
+.weekdayLabels {
+  display: grid;
+  flex: 0 0 27px;
+  grid-template-rows: repeat(7, 13px);
+  align-content: start;
+  gap: 4px;
+  box-sizing: border-box;
+  height: 132px;
+  padding-top: 17px;
+}
+
+.weekdayLabels span {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  color: var(--color-text-tertiary);
+  font-size: 9px;
+  line-height: 1;
+}
+
+.heatmapContent {
+  --flashcard-week-width: 17px;
+
+  flex: 0 0 auto;
+  width: max-content;
+  min-width: 0;
+  overflow: visible;
+}
+
+.monthLabels {
+  display: grid;
+  align-items: start;
+  width: max-content;
+  height: 17px;
+  gap: 0;
+}
+
+.monthLabels span {
+  min-width: 0;
+  overflow: visible;
+  color: var(--color-text-tertiary);
+  font-size: 9px;
+  line-height: 12px;
+  white-space: nowrap;
+}
+
+.activityWeeks {
+  display: grid;
+  justify-content: start;
+  align-items: start;
+  width: max-content;
+  min-width: 0;
+  gap: 0;
+}
+
+.activityWeek {
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(7, 13px);
+  align-content: start;
+  justify-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: var(--flashcard-week-width);
+  min-width: var(--flashcard-week-width);
+  height: 115px;
+}
+
+.activityWeek:first-child {
+  border-left: 1px solid rgb(128 128 128 / 16%);
+}
+
+.activityDay,
+.activityDayPlaceholder {
+  display: block;
+  box-sizing: border-box;
+  width: 13px;
+  min-width: 0;
+  height: 13px;
+  border-radius: 3px;
+}
+
+.activityDay {
+  border: 1px solid rgb(0 0 0 / 5%);
+  cursor: pointer;
+}
+
+.activityDayPlaceholder {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.activityDay[data-level="0"],
+.legendSquare[data-level="0"] {
+  background: var(--color-surface-subtle);
+}
+
+.activityDay[data-tooltip-align="start"]::after {
+  left: 0;
+  transform: translate(0, 4px);
+}
+
+.activityDay[data-tooltip-align="end"]::after {
+  right: 0;
+  left: auto;
+  transform: translate(0, 4px);
+}
+
+.activityDay[data-tooltip-align="start"]:hover::after,
+.activityDay[data-tooltip-align="start"]:focus-visible::after,
+.activityDay[data-tooltip-align="end"]:hover::after,
+.activityDay[data-tooltip-align="end"]:focus-visible::after {
+  transform: translate(0, 0);
+}
+
+.activityDay:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.heatmapFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 15px;
+  padding-top: 13px;
+  border-top: 1px solid var(--color-border);
+}
+
+.heatmapSummary {
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+}
+
+.heatmapLegend {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.heatmapLegend > span:first-child,
+.heatmapLegend > span:last-child {
+  color: var(--color-text-tertiary);
+  font-size: 10px;
+}
+
+.heatmapLegend > span:first-child {
+  margin-right: 3px;
+}
+
+.heatmapLegend > span:last-child {
+  margin-left: 3px;
+}
+
+.heatmapLegend .legendSquare {
+  display: block;
+  flex: 0 0 11px;
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  border: 1px solid rgb(0 0 0 / 5%);
+  border-radius: 3px;
+}
+
+@media (max-width: 850px) {
+  .weekdayLabels {
+    flex-basis: 25px;
+    height: 125px;
+    grid-template-rows: repeat(7, 12px);
+    gap: 4px;
+    padding-top: 17px;
+  }
+
+  .activityWeek {
+    height: 108px;
+    grid-template-rows: repeat(7, 12px);
+    gap: 4px;
+  }
+
+  .activityDay,
+  .activityDayPlaceholder {
+    width: 12px;
+    height: 12px;
+  }
+
+  .monthLabels span {
+    font-size: 8px;
+  }
+}
+
+@media (max-width: 520px) {
+  .heatmapFooter {
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activityDay,
+  .activityDay::after {
+    transition: none;
+  }
+}

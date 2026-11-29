@@ -1,3 +1,4 @@
+
 import type {
   FlashcardCardStatistics,
   FlashcardLearningStatistics,
@@ -10,6 +11,20 @@ import styles from "./FlashcardStatisticsSection.module.css";
 interface FlashcardStatisticsSectionProps {
   readonly statistics: FlashcardLearningStatistics;
 }
+
+interface ActivityDay {
+  readonly date: string;
+  readonly reviewCount: number;
+  readonly level: number;
+}
+
+interface ActivityWeek {
+  readonly key: string;
+  readonly monthLabel: string;
+  readonly days: readonly (ActivityDay | null)[];
+}
+
+const MAX_ACTIVITY_WEEKS = 52;
 
 const ratingDefinitions = [
   { rating: "again", label: "Again" },
@@ -43,13 +58,14 @@ function formatDuration(value: number | null): string {
   return `${(value / 1000).toFixed(1)} s`;
 }
 
-function formatDate(value: string | null): string {
-  if (!value) return "Never reviewed";
-
+function formatActivityDate(value: string): string {
   return new Intl.DateTimeFormat("en", {
-    dateStyle: "medium",
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
     timeZone: "UTC",
-  }).format(new Date(value));
+  }).format(new Date(`${value}T00:00:00Z`));
 }
 
 function formatStability(value: number): string {
@@ -73,34 +89,28 @@ function getRatingCount(
   return ratings[rating];
 }
 
-function getActivityDays(
-  dailyActivity: FlashcardLearningStatistics["dailyActivity"],
-) {
-  const activityByDate = new Map(
-    dailyActivity.map((day) => [day.date, day.reviewCount]),
-  );
-
-  const today = new Date();
-  today.setUTCHours(0, 0, 0, 0);
-
-  const days = [];
-
-  for (let offset = 83; offset >= 0; offset -= 1) {
-    const date = new Date(today);
-    date.setUTCDate(date.getUTCDate() - offset);
-
-    const dateKey = date.toISOString().slice(0, 10);
-
-    days.push({
-      date: dateKey,
-      reviewCount: activityByDate.get(dateKey) ?? 0,
-    });
-  }
-
-  return days;
+function getUtcDate(value: string): Date {
+  return new Date(`${value}T00:00:00Z`);
 }
 
-function getActivityLevel(reviewCount: number, maximum: number): number {
+function getDateKey(value: Date): string {
+  return value.toISOString().slice(0, 10);
+}
+
+function getMonday(value: Date): Date {
+  const monday = new Date(value);
+  const day = monday.getUTCDay();
+
+  monday.setUTCDate(monday.getUTCDate() - (day === 0 ? 6 : day - 1));
+  monday.setUTCHours(0, 0, 0, 0);
+
+  return monday;
+}
+
+function getActivityLevel(
+  reviewCount: number,
+  maximum: number,
+): number {
   if (reviewCount === 0) return 0;
 
   const ratio = reviewCount / maximum;
@@ -110,6 +120,100 @@ function getActivityLevel(reviewCount: number, maximum: number): number {
   if (ratio <= 0.75) return 3;
 
   return 4;
+}
+
+function buildActivityWeeks(
+  dailyActivity: FlashcardLearningStatistics["dailyActivity"],
+): readonly ActivityWeek[] {
+  if (dailyActivity.length === 0) return [];
+
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+
+  const todayKey = getDateKey(today);
+
+  const sortedActivity = [...dailyActivity]
+    .filter((day) => day.date <= todayKey)
+    .sort((first, second) => first.date.localeCompare(second.date));
+
+  if (sortedActivity.length === 0) return [];
+
+  const firstActivityDate = getUtcDate(sortedActivity[0]!.date);
+
+  const rollingStartDate = new Date(today);
+  rollingStartDate.setUTCDate(
+    rollingStartDate.getUTCDate() - (MAX_ACTIVITY_WEEKS - 1) * 7,
+  );
+
+  const firstActivityWeekStart = getMonday(firstActivityDate);
+  const startDate =
+    firstActivityWeekStart > rollingStartDate
+      ? firstActivityWeekStart
+      : rollingStartDate;
+
+  const startWeek = getMonday(startDate);
+  const endWeek = getMonday(today);
+
+  const activityByDate = new Map(
+    sortedActivity.map((day) => [day.date, day.reviewCount]),
+  );
+
+  const maximumDailyReviews = Math.max(
+    1,
+    ...sortedActivity.map((day) => day.reviewCount),
+  );
+
+  const weeks: ActivityWeek[] = [];
+  const cursor = new Date(startWeek);
+  let previousMonth = -1;
+
+  while (cursor <= endWeek) {
+    const weekStart = new Date(cursor);
+    const weekKey = getDateKey(weekStart);
+    const month = weekStart.getUTCMonth();
+
+    const monthLabel =
+      weeks.length === 0 || month !== previousMonth
+        ? new Intl.DateTimeFormat("en", {
+            month: "short",
+            timeZone: "UTC",
+          }).format(weekStart)
+        : "";
+
+    previousMonth = month;
+
+    const days: (ActivityDay | null)[] = [];
+
+    for (let dayOffset = 0; dayOffset < 7; dayOffset += 1) {
+      const date = new Date(weekStart);
+      date.setUTCDate(date.getUTCDate() + dayOffset);
+
+      const dateKey = getDateKey(date);
+
+      if (dateKey < getDateKey(startDate) || dateKey > todayKey) {
+        days.push(null);
+        continue;
+      }
+
+      const reviewCount = activityByDate.get(dateKey) ?? 0;
+
+      days.push({
+        date: dateKey,
+        reviewCount,
+        level: getActivityLevel(reviewCount, maximumDailyReviews),
+      });
+    }
+
+    weeks.push({
+      key: weekKey,
+      monthLabel,
+      days,
+    });
+
+    cursor.setUTCDate(cursor.getUTCDate() + 7);
+  }
+
+  return weeks;
 }
 
 function FlashcardCardRow({
@@ -123,17 +227,22 @@ function FlashcardCardRow({
 
   return (
     <li className={styles.cardRow}>
-      <span className={styles.cardRank}>{String(rank).padStart(2, "0")}</span>
+      <span className={styles.cardRank}>
+        {String(rank).padStart(2, "0")}
+      </span>
 
       <div className={styles.characterTile}>
         <strong lang="zh">{display.simplified}</strong>
-        {display.traditional && display.traditional !== display.simplified && (
-          <span>{display.traditional}</span>
-        )}
+        {display.traditional &&
+          display.traditional !== display.simplified && (
+            <span>{display.traditional}</span>
+          )}
       </div>
 
       <div className={styles.cardDetails}>
-        <strong className={styles.cardPinyin}>{display.pinyin || "—"}</strong>
+        <strong className={styles.cardPinyin}>
+          {display.pinyin || "—"}
+        </strong>
         <span className={styles.cardMeaning}>
           {display.meaning || "Meaning unavailable"}
         </span>
@@ -169,12 +278,7 @@ export function FlashcardStatisticsSection({
 }: FlashcardStatisticsSectionProps) {
   const { review } = statistics;
   const ratingTotal = getRatingTotal(review.ratings);
-
-  const activityDays = getActivityDays(statistics.dailyActivity);
-  const maximumDailyReviews = Math.max(
-    1,
-    ...activityDays.map((day) => day.reviewCount),
-  );
+  const activityWeeks = buildActivityWeeks(statistics.dailyActivity);
 
   const totalActivityReviews = statistics.dailyActivity.reduce(
     (total, day) => total + day.reviewCount,
@@ -188,8 +292,8 @@ export function FlashcardStatisticsSection({
           <span className={styles.eyebrow}>SPACED REPETITION</span>
           <h2>Flashcard statistics</h2>
           <p>
-            Track your memory performance, review habits and progress across
-            both learning directions.
+            Track your memory performance, review habits and progress
+            across both learning directions.
           </p>
         </div>
       </header>
@@ -274,7 +378,9 @@ export function FlashcardStatisticsSection({
                     <span>{label}</span>
                     <strong>{formatNumber(review.ratings[rating])}</strong>
                     <small>
-                      {Math.round((review.ratings[rating] / ratingTotal) * 100)}
+                      {Math.round(
+                        (review.ratings[rating] / ratingTotal) * 100,
+                      )}
                       %
                     </small>
                   </div>
@@ -338,7 +444,9 @@ export function FlashcardStatisticsSection({
                   {kind.kind === "character" ? "Characters" : "Vocabulary"}
                 </span>
                 <strong>{formatNumber(kind.cardCount)}</strong>
-                <small>{formatNumber(kind.reviewedCardCount)} reviewed</small>
+                <small>
+                  {formatNumber(kind.reviewedCardCount)} reviewed
+                </small>
               </div>
             ))}
           </div>
@@ -350,7 +458,7 @@ export function FlashcardStatisticsSection({
           <div>
             <span className={styles.panelEyebrow}>CONSISTENCY</span>
             <h3>Review activity</h3>
-            <p>Your flashcard reviews over the last 12 weeks.</p>
+            <p>Your flashcard reviews over the last 52 weeks.</p>
           </div>
           <strong className={styles.totalReviews}>
             {formatNumber(totalActivityReviews)}
@@ -358,33 +466,96 @@ export function FlashcardStatisticsSection({
           </strong>
         </div>
 
-        <div className={styles.activityGrid}>
-          {activityDays.map((day) => (
-            <span
-              key={day.date}
-              className={styles.activityDay}
-              data-level={getActivityLevel(
-                day.reviewCount,
-                maximumDailyReviews,
-              )}
-              data-tooltip={`${formatDate(day.date)} · ${day.reviewCount} ${day.reviewCount === 1 ? "review" : "reviews"}`}
-              tabIndex={0}
-              aria-label={`${formatDate(day.date)}: ${day.reviewCount} reviews`}
-            />
-          ))}
-        </div>
+        {activityWeeks.length === 0 ? (
+          <div className={styles.emptyState}>
+            No flashcard review activity has been recorded yet.
+          </div>
+        ) : (
+          <div className={styles.heatmapContainer}>
+            <div className={styles.heatmapScroll}>
+              <div className={styles.heatmap}>
+                <div className={styles.weekdayLabels} aria-hidden="true">
+                  <span>Mon</span>
+                  <span />
+                  <span>Wed</span>
+                  <span />
+                  <span>Fri</span>
+                  <span />
+                  <span>Sun</span>
+                </div>
 
-        <div className={styles.activityLegend}>
-          <span>Less</span>
-          {[0, 1, 2, 3, 4].map((level) => (
-            <span
-              key={level}
-              className={styles.legendSquare}
-              data-level={level}
-            />
-          ))}
-          <span>More</span>
-        </div>
+                <div className={styles.heatmapContent}>
+                  <div
+                    className={styles.monthLabels}
+                    style={{
+                      gridTemplateColumns: `repeat(${activityWeeks.length}, var(--flashcard-week-width))`,
+                    }}
+                    aria-hidden="true"
+                  >
+                    {activityWeeks.map((week) => (
+                      <span key={week.key}>{week.monthLabel}</span>
+                    ))}
+                  </div>
+
+                  <div
+                    className={styles.activityWeeks}
+                    style={{
+                      gridTemplateColumns: `repeat(${activityWeeks.length}, var(--flashcard-week-width))`,
+                    }}
+                  >
+                    {activityWeeks.map((week, weekIndex) => (
+                      <div className={styles.activityWeek} key={week.key}>
+                        {week.days.map((day, dayIndex) =>
+                          day ? (
+                            <span
+                              className={styles.activityDay}
+                              data-level={day.level}
+                              data-tooltip={`${formatActivityDate(day.date)} · ${day.reviewCount} ${day.reviewCount === 1 ? "review" : "reviews"}`}
+                              data-tooltip-align={
+                                weekIndex < 3
+                                  ? "start"
+                                  : weekIndex >= activityWeeks.length - 3
+                                    ? "end"
+                                    : "center"
+                              }
+                              tabIndex={0}
+                              key={day.date}
+                              aria-label={`${formatActivityDate(day.date)}: ${day.reviewCount} ${day.reviewCount === 1 ? "review" : "reviews"}`}
+                            />
+                          ) : (
+                            <span
+                              className={styles.activityDayPlaceholder}
+                              key={`empty-${week.key}-${dayIndex}`}
+                              aria-hidden="true"
+                            />
+                          ),
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className={styles.heatmapFooter}>
+              <span className={styles.heatmapSummary}>
+                {formatNumber(totalActivityReviews)} reviews recorded
+              </span>
+
+              <div className={styles.heatmapLegend}>
+                <span>Less</span>
+                {[0, 1, 2, 3, 4].map((level) => (
+                  <span
+                    className={styles.legendSquare}
+                    data-level={level}
+                    key={level}
+                  />
+                ))}
+                <span>More</span>
+              </div>
+            </div>
+          </div>
+        )}
       </article>
 
       <div className={styles.contentGrid}>
