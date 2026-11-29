@@ -16,6 +16,7 @@ import {
 import { resolveExerciseBreakdown } from "../application/resolvers/resolveExerciseBreakdown";
 import type { ExerciseItemStatistics } from "../domain/types/statistics";
 import { useLearningStatistics } from "../hooks/useLearningStatistics";
+import { FlashcardStatisticsSection } from "./FlashcardStatisticsSection";
 
 import styles from "./StatisticsPage.module.css";
 
@@ -883,7 +884,7 @@ export function StatisticsPage() {
           on answer accuracy; writing exercises are based on stroke accuracy.
         </p>
       </section>
-
+      <FlashcardStatisticsSection statistics={statistics.flashcards} />
       <footer className={styles.pageFooter}>
         <span>First activity: {formatDateTime(overview.firstActivityAt)}</span>
         <span>Last activity: {formatDateTime(overview.lastActivityAt)}</span>

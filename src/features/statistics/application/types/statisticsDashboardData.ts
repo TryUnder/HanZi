@@ -2,6 +2,7 @@ import type {
   ItemStatistics,
   LearningStatistics,
 } from "../../domain/types/statistics";
+import type { FlashcardLearningStatistics } from "../../domain/types/flashcardStatistics";
 
 import type { StatisticsItemDisplay } from "../resolvers/resolveStatisticsItemDisplay";
 
@@ -14,4 +15,5 @@ export interface StatisticsDashboardData extends Omit<
   "items"
 > {
   readonly items: readonly StatisticsDashboardItem[];
+  readonly flashcards: FlashcardLearningStatistics;
 }
