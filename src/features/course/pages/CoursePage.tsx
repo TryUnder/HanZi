@@ -1,3 +1,4 @@
+
 import { BookOpen, Lock, Play } from "lucide-react";
 import { Link } from "react-router";
 import { getAllCourses } from "../repositories/courseRepository";
@@ -7,38 +8,38 @@ const levels = [
   {
     level: 1,
     name: "Beginner",
-    description: "Podstawowe słownictwo i codzienne zwroty.",
-    vocabulary: "150 słów",
+    description: "Essential vocabulary and everyday expressions.",
+    vocabulary: "150 words",
   },
   {
     level: 2,
     name: "Elementary",
-    description: "Proste rozmowy i sytuacje dnia codziennego.",
-    vocabulary: "300 słów",
+    description: "Simple conversations and everyday situations.",
+    vocabulary: "300 words",
   },
   {
     level: 3,
     name: "Intermediate",
-    description: "Rozwijanie komunikacji w typowych sytuacjach.",
-    vocabulary: "600 słów",
+    description: "Developing communication skills for common situations.",
+    vocabulary: "600 words",
   },
   {
     level: 4,
     name: "Upper Intermediate",
-    description: "Swobodniejsze wypowiedzi i bogatsze słownictwo.",
-    vocabulary: "1200 słów",
+    description: "More fluent communication and a broader vocabulary.",
+    vocabulary: "1,200 words",
   },
   {
     level: 5,
     name: "Advanced",
-    description: "Rozumienie bardziej złożonych tekstów.",
-    vocabulary: "2500 słów",
+    description: "Understanding more complex texts.",
+    vocabulary: "2,500 words",
   },
   {
     level: 6,
     name: "Mastery",
-    description: "Zaawansowana komunikacja w języku chińskim.",
-    vocabulary: "5000 słów",
+    description: "Advanced communication in Chinese.",
+    vocabulary: "5,000 words",
   },
 ];
 
@@ -51,12 +52,14 @@ export function CoursesPage() {
         <div>
           <span className={styles.eyebrow}>YOUR LEARNING PATH</span>
           <h1>Chinese courses</h1>
-          <p>Wybierz poziom HSK i rozwijaj swoje umiejętności krok po kroku.</p>
+          <p>
+            Choose your HSK level and develop your Chinese skills step by step.
+          </p>
         </div>
 
         <div className={styles.levelSummary}>
           <BookOpen size={20} />
-          <span>6 poziomów HSK</span>
+          <span>6 HSK levels</span>
         </div>
       </header>
 
