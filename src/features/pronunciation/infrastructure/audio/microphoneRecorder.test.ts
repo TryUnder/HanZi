@@ -183,4 +183,32 @@ describe("microphoneRecorder", () => {
       mapMicrophoneError(new DOMException("Busy", "NotReadableError")),
     ).toContain("busy");
   });
+
+  it("keeps browser audio processing disabled as a preference on constraint fallback", async () => {
+    const originalNavigator = globalThis.navigator;
+    const getUserMedia = vi.fn()
+      .mockRejectedValueOnce(new DOMException("Unsupported", "OverconstrainedError"))
+      .mockResolvedValueOnce({} as MediaStream);
+    Object.defineProperty(globalThis, "navigator", {
+      configurable: true,
+      value: { mediaDevices: { getUserMedia, enumerateDevices: vi.fn(async () => []) } },
+    });
+
+    try {
+      const { requestMicrophoneStream } = await import("./microphoneRecorder");
+      await requestMicrophoneStream();
+      expect(getUserMedia).toHaveBeenNthCalledWith(2, {
+        audio: {
+          echoCancellation: { ideal: false },
+          noiseSuppression: { ideal: false },
+          autoGainControl: { ideal: false },
+        },
+      });
+    } finally {
+      Object.defineProperty(globalThis, "navigator", {
+        configurable: true,
+        value: originalNavigator,
+      });
+    }
+  });
 });

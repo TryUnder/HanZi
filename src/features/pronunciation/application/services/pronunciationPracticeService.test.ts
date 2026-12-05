@@ -7,11 +7,17 @@ import {
   buildPronunciationTargets,
 } from "./pronunciationTargetService";
 import {
+  buildToneCandidates,
   evaluatePronunciationPractice,
   recordPronunciationPracticeAttempt,
 } from "./pronunciationPracticeService";
 
 describe("pronunciationPracticeService & target integration", () => {
+  it("keeps confidence out of score candidates when no contour score exists", () => {
+    expect(buildToneCandidates(3, null)).toEqual([]);
+    expect(buildToneCandidates(3, 64.7)).toEqual([{ tone: 3, score: 65 }]);
+  });
+
   it("never alters blob: URLs in resolveAudioUrl", () => {
     const blobUrl = "blob:http://localhost:5173/1234-5678";
     expect(resolveAudioUrl(blobUrl)).toBe(blobUrl);
@@ -69,6 +75,48 @@ describe("pronunciationPracticeService & target integration", () => {
     if (result.success && result.mode === "f0-contour-only") {
       expect(result.assessment.status).toBe("ambiguous");
       expect(result.feedback.uiStatus).toBe("warning");
+    }
+  });
+
+  it("does not run fallback tone analysis for a quiet recording", async () => {
+    const target = createCustomPronunciationTarget("好", "hao3");
+    const result = await evaluatePronunciationPractice(
+      target,
+      new Blob(["audio"], { type: "audio/webm" }),
+      0.6,
+      {
+        analyzeWithCharsiu: async () => ({
+          success: false,
+          error: { stage: "model-loading", code: "MODEL_UNAVAILABLE", message: "Offline" },
+        }),
+        decodeForFallback: async () => ({
+          samples: new Float32Array(9_600).fill(0.001),
+          sampleRate: 16_000,
+          durationSeconds: 0.6,
+        }),
+      },
+    );
+
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.stage).toBe("audio-quality");
+      expect(result.error).toContain("level is too low");
+    }
+  });
+
+  it("reports a thrown Charsiu/model error instead of leaving analysis unresolved", async () => {
+    const target = createCustomPronunciationTarget("好", "hao3");
+    const result = await evaluatePronunciationPractice(
+      target,
+      new Blob(["audio"], { type: "audio/webm" }),
+      0.6,
+      { analyzeWithCharsiu: async () => { throw new Error("Model fetch failed"); } },
+    );
+
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.stage).toBe("analysis");
+      expect(result.error).toBe("Model fetch failed");
     }
   });
 

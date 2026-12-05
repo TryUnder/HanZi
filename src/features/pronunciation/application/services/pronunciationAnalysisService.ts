@@ -27,6 +27,7 @@ import type { AudioDecodingErrorCode } from "../../infrastructure/charsiu/charsi
 import { alignRecordingToPronunciation } from "../../infrastructure/charsiu/charsiuForcedAligner";
 import { getCharsiuModel } from "../../infrastructure/charsiu/charsiuModelProvider";
 import { detectPitch } from "../../infrastructure/audio/pitchDetectionService";
+import { assessAudioQuality, describeAudioQualityIssues } from "../../domain/services/audioQualityService";
 
 export type PronunciationAnalysisError =
   | {
@@ -65,6 +66,11 @@ export type PronunciationAnalysisError =
   | {
       readonly stage: "quality-assessment";
       readonly code: "QUALITY_EVALUATION_FAILED";
+      readonly message: string;
+    }
+  | {
+      readonly stage: "audio-quality";
+      readonly code: "AUDIO_QUALITY_REJECTED";
       readonly message: string;
     };
 
@@ -259,6 +265,15 @@ export async function analyzeWordPronunciation(
 
   const model = modelResult.value;
   const waveform = audioResult.value;
+
+  const audioQuality = assessAudioQuality(waveform, waveform.length / 16_000);
+  if (audioQuality.status === "retry") {
+    return failure({
+      stage: "audio-quality",
+      code: "AUDIO_QUALITY_REJECTED",
+      message: `${describeAudioQualityIssues(audioQuality.issues)} Please record again in a quiet place, speaking clearly near the microphone.`,
+    });
+  }
 
   const phonemizationResult = phonemizePronunciation(
     toneResult.syllables,

@@ -96,7 +96,15 @@ export async function requestMicrophoneStream(): Promise<MediaStream> {
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === "OverconstrainedError") {
-      return navigator.mediaDevices.getUserMedia({ audio: true });
+      // Best-effort fallback preserves the requested low-processing behavior
+      // without requiring browsers to support each constraint exactly.
+      return navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: { ideal: false },
+          noiseSuppression: { ideal: false },
+          autoGainControl: { ideal: false },
+        },
+      });
     }
     throw error;
   }

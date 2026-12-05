@@ -29,7 +29,10 @@ import type {
   PronunciationTargetSource,
   PronunciationWorkflowStatus,
 } from "../../domain/models/pronunciationPractice";
-import { TONE_ARTICULATION_GUIDES } from "../../domain/services/pronunciationFeedbackService";
+import {
+  getConfidenceLevel,
+  TONE_ARTICULATION_GUIDES,
+} from "../../domain/services/pronunciationFeedbackService";
 import { realizeWordPronunciation } from "../../domain/services/toneRealizationService";
 import { usePronunciationLab } from "../hooks/usePronunciationLab";
 import styles from "./PronunciationLabPage.module.css";
@@ -317,7 +320,7 @@ export function PronunciationLabPage() {
           <h1>Pronunciation Lab</h1>
           <p>
             Select Chinese characters or words, listen to reference audio,
-            record your voice, and compare your pitch contour honestly.
+            record your voice, and review an estimated tone contour.
           </p>
         </div>
 
@@ -791,7 +794,10 @@ export function PronunciationLabPage() {
                   className={styles.confidenceBadge}
                   data-level={lab.evaluation.feedback.confidenceLevel}
                 >
-                  {lab.evaluation.feedback.confidencePercent}% confidence
+                  {lab.evaluation.mode === "charsiu-and-f0" &&
+                  lab.evaluation.analysis.toneAnalysis.status !== "completed"
+                    ? `Alignment confidence: ${lab.evaluation.feedback.confidenceLevel}`
+                    : `F0 analysis confidence: ${lab.evaluation.feedback.confidenceLevel}`}
                 </span>
               </div>
 
@@ -846,22 +852,8 @@ export function PronunciationLabPage() {
 
                             <div className={styles.syllableResultMetrics}>
                               <span>
-                                Contour score:{" "}
-                                <strong>
-                                  {assessment?.score !== null &&
-                                  assessment?.score !== undefined
-                                    ? `${assessment.score}/100`
-                                    : "Limited"}
-                                </strong>
-                              </span>
-                              <span>
-                                Confidence:{" "}
-                                <strong>
-                                  {Math.round(
-                                    (assessment?.confidence ?? 0) * 100,
-                                  )}
-                                  %
-                                </strong>
+                                F0 analysis confidence: {" "}
+                                <strong>{getConfidenceLevel((assessment?.confidence ?? 0) * 100)}</strong>
                               </span>
                             </div>
                           </div>
@@ -955,7 +947,9 @@ export function PronunciationLabPage() {
                       >
                         {attempt.details.assessmentStatus}
                       </span>
-                      <small>{attempt.details.confidence}% conf.</small>
+                      <small>
+                        Confidence: {getConfidenceLevel(attempt.details.confidence)}
+                      </small>
                     </div>
                   </div>
                 ))}

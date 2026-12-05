@@ -69,7 +69,7 @@ export const TONE_ARTICULATION_GUIDES: Record<
 };
 
 export const F0_SCOPE_NOTICE =
-  "Automated evaluation checks fundamental frequency (F0) pitch contour (and approximate Charsiu phone timing when available). It does not grade consonant/vowel articulation like a native teacher.";
+  "This estimates tone from F0 contours and uses Charsiu to align the expected syllables. It does not produce an overall pronunciation accuracy score, compare your voice with the reference recording, or grade consonant/vowel articulation. Noise, room echo, and playback from another device cannot be reliably detected and may affect the result.";
 
 export function getConfidenceLevel(confidencePercent: number): ConfidenceLevel {
   if (confidencePercent >= 75) {

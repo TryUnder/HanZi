@@ -25,6 +25,8 @@ const MINIMUM_POINTS = 10;
 const MINIMUM_DURATION = 0.25;
 const MINIMUM_SCORE = 65;
 const AMBIGUITY_MARGIN = 8;
+// Conservative ambiguity guard for this contour heuristic, not a universal
+// Mandarin tone boundary or a calibrated pronunciation threshold.
 const MINIMUM_CONTOUR_SEMITONE_RANGE = 1.2;
 const MINIMUM_AVERAGE_CLARITY = 0.4;
 
@@ -110,7 +112,7 @@ export function assessTone(
   }
 
   // Min-max normalization stretches tiny pitch jitter into a 0-1 contour.
-  // Require a meaningful semitone excursion before grading rising/dipping/falling tones.
+  // Keep small excursions ambiguous; this heuristic threshold is not calibrated.
   const { minFrequency, maxFrequency } = normalization;
   const semitoneRange =
     minFrequency > 0 && maxFrequency >= minFrequency
@@ -147,7 +149,7 @@ export function assessTone(
     return {
       status: "uncertain",
       matchedTone: null,
-      confidence: bestMatch.score,
+      confidence: Math.round(averageClarity * 100),
       candidates: matches.slice(0, 2),
     };
   }
@@ -171,7 +173,7 @@ export function assessTone(
       return {
         status: "ambiguous",
         matchedTone: null,
-        confidence: bestMatch.score,
+        confidence: Math.round(averageClarity * 100),
         candidates: flatToneMatches,
       };
     }
@@ -181,7 +183,7 @@ export function assessTone(
     return {
       status: "ambiguous",
       matchedTone: null,
-      confidence: bestMatch.score,
+      confidence: Math.round(averageClarity * 100),
       candidates: matches.filter(
         (match) => bestMatch.score - match.score < AMBIGUITY_MARGIN,
       ),

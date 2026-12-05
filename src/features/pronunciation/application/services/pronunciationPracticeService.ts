@@ -11,6 +11,7 @@ import { normalizePitchContour } from "../../../speaking/utils/pitchNormalizatio
 import { assessTone } from "../../../speaking/utils/toneAssessment";
 import type { ToneAssessmentResult } from "../../../speaking/utils/toneAssessment";
 import type { PronunciationTarget } from "../../domain/models/pronunciationPractice";
+import { assessAudioQuality, describeAudioQualityIssues } from "../../domain/services/audioQualityService";
 import type { PronunciationFeedbackSummary } from "../../domain/services/pronunciationFeedbackService";
 import {
   buildFeedbackFromFallbackTone,
@@ -55,6 +56,15 @@ export interface EvaluatePronunciationDependencies {
   readonly decodeForFallback?: (
     recording: Blob,
   ) => Promise<{ readonly samples: Float32Array; readonly sampleRate: number; readonly durationSeconds: number }>;
+}
+
+export function buildToneCandidates(
+  tone: MandarinTone,
+  score: number | null,
+): { tone: MandarinTone; score: number }[] {
+  return score === null
+    ? []
+    : [{ tone, score: Math.max(0, Math.min(100, Math.round(score))) }];
 }
 
 async function defaultDecodeForFallback(recording: Blob): Promise<{
@@ -123,11 +133,20 @@ export async function evaluatePronunciationPractice(
   const analyzeCharsiu =
     dependencies.analyzeWithCharsiu ?? analyzeWordPronunciation;
 
-  const charsiuResponse = await analyzeCharsiu(
-    target.simplified,
-    target.numberedPinyin,
-    recording,
-  );
+  let charsiuResponse: PronunciationAnalysisResponse;
+  try {
+    charsiuResponse = await analyzeCharsiu(
+      target.simplified,
+      target.numberedPinyin,
+      recording,
+    );
+  } catch (error) {
+    return {
+      success: false,
+      stage: "analysis",
+      error: error instanceof Error ? error.message : "Pronunciation analysis failed.",
+    };
+  }
 
   if (charsiuResponse.success) {
     return {
@@ -155,6 +174,15 @@ export async function evaluatePronunciationPractice(
   try {
     const decode = dependencies.decodeForFallback ?? defaultDecodeForFallback;
     const decoded = await decode(recording);
+
+    const audioQuality = assessAudioQuality(decoded.samples, decoded.durationSeconds);
+    if (audioQuality.status === "retry") {
+      return {
+        success: false,
+        stage: "audio-quality",
+        error: `${describeAudioQualityIssues(audioQuality.issues)} Please record again in a quiet place, speaking clearly near the microphone.`,
+      };
+    }
 
     if (decoded.durationSeconds < MINIMUM_DURATION_SECONDS) {
       return {
@@ -294,10 +322,7 @@ export async function recordPronunciationPracticeAttempt(
     Math.min(100, Math.round(firstAssessment.confidence * 100)),
   );
 
-  const scoreValue =
-    firstAssessment.score !== null
-      ? Math.max(0, Math.min(100, Math.round(firstAssessment.score)))
-      : confidencePercent;
+  const scoreValue = firstAssessment.score;
 
   return recordService.recordAttempt({
     recordType: "attempt",
@@ -308,7 +333,7 @@ export async function recordPronunciationPracticeAttempt(
       ...(finalStatus === "matched" ? { detectedTone: expectedTone } : {}),
       assessmentStatus: finalStatus,
       confidence: confidencePercent,
-      candidates: [{ tone: expectedTone, score: scoreValue }],
+      candidates: buildToneCandidates(expectedTone, scoreValue),
     },
   });
 }
