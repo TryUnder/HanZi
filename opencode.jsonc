@@ -1,0 +1,554 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "hanzi-orchestrator",
+  "agents": {
+    "explore": {
+      "disabled": true
+    },
+    "hanzi-orchestrator": {
+      "permissions": [
+        {
+          "action": "read",
+          "resource": "*.env",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.example",
+          "effect": "allow"
+        },
+        {
+          "action": "read",
+          "resource": "*.pem",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.key",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.p12",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.pfx",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.p8",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.jks",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.keystore",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.asc",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.env*",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.pem",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.key",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.p12",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.pfx",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.p8",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.jks",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.keystore",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.asc",
+          "effect": "deny"
+        },
+        {
+          "action": "grep",
+          "resource": "*",
+          "effect": "ask"
+        }
+      ]
+    },
+    "hanzi-architect": {
+      "permissions": [
+        {
+          "action": "read",
+          "resource": "*.env",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.example",
+          "effect": "allow"
+        },
+        {
+          "action": "read",
+          "resource": "*.pem",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.key",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.p12",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.pfx",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.p8",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.jks",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.keystore",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.asc",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.env*",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.pem",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.key",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.p12",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.pfx",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.p8",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.jks",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.keystore",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.asc",
+          "effect": "deny"
+        },
+        {
+          "action": "grep",
+          "resource": "*",
+          "effect": "ask"
+        }
+      ]
+    },
+    "hanzi-developer": {
+      "permissions": [
+        {
+          "action": "read",
+          "resource": "*.env",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.example",
+          "effect": "allow"
+        },
+        {
+          "action": "read",
+          "resource": "*.pem",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.key",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.p12",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.pfx",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.p8",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.jks",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.keystore",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.asc",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.env*",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.pem",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.key",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.p12",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.pfx",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.p8",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.jks",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.keystore",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.asc",
+          "effect": "deny"
+        },
+        {
+          "action": "grep",
+          "resource": "*",
+          "effect": "ask"
+        }
+      ]
+    },
+    "hanzi-test-engineer": {
+      "permissions": [
+        {
+          "action": "read",
+          "resource": "*.env",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.example",
+          "effect": "allow"
+        },
+        {
+          "action": "read",
+          "resource": "*.pem",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.key",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.p12",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.pfx",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.p8",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.jks",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.keystore",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.asc",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.env*",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.pem",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.key",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.p12",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.pfx",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.p8",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.jks",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.keystore",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.asc",
+          "effect": "deny"
+        },
+        {
+          "action": "grep",
+          "resource": "*",
+          "effect": "ask"
+        }
+      ]
+    },
+    "hanzi-reviewer": {
+      "permissions": [
+        {
+          "action": "read",
+          "resource": "*.env",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.example",
+          "effect": "allow"
+        },
+        {
+          "action": "read",
+          "resource": "*.pem",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.key",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.p12",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.pfx",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.p8",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.jks",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.keystore",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.asc",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.env*",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.pem",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.key",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.p12",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.pfx",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.p8",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.jks",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.keystore",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.asc",
+          "effect": "deny"
+        },
+        {
+          "action": "grep",
+          "resource": "*",
+          "effect": "ask"
+        }
+      ]
+    }
+  }
+}

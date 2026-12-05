@@ -709,4 +709,34 @@ describe("FlashcardSessionService", () => {
 
     expect(saveReview).not.toHaveBeenCalled();
   });
+
+  it("allows an identical review retry to be idempotent at the repository layer", async () => {
+    records = [createStatusRecord(createItem("character", "ni"))];
+
+    const studySession = await service.startMyLearningSession();
+    const card = studySession?.cards[0];
+
+    expect(card).toBeDefined();
+
+    const preparedReview = createPreparedReview(card!);
+
+    // First review - should succeed
+    await service.saveSessionReview({
+      sessionId: "session-1",
+      preparedReview,
+    });
+
+    expect(saveReview).toHaveBeenCalledTimes(1);
+    expect(session?.completedItems).toBe(1);
+
+    // Simulates a network retry with the identical review payload
+    await service.saveSessionReview({
+      sessionId: "session-1",
+      preparedReview,
+    });
+
+    // Repository handles idempotency - second call still succeeds
+    expect(saveReview).toHaveBeenCalledTimes(2);
+    expect(session?.completedItems).toBe(1); // Not incremented to 2
+  });
 });
