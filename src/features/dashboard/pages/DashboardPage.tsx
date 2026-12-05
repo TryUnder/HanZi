@@ -19,6 +19,7 @@ import {
   getLessonsByCourseId,
 } from "../../course/repositories/courseRepository";
 import { useLearningStatistics } from "../../statistics/hooks/useLearningStatistics";
+import { DailyStudyPlanSection } from "../components/DailyStudyPlanSection";
 
 import styles from "./DashboardPage.module.css";
 
@@ -528,6 +529,8 @@ export function DashboardPage() {
           />
         </div>
       </section>
+
+      <DailyStudyPlanSection />
 
       <div className={styles.mainGrid}>
         <RecentActivity activity={recentActivity} />
