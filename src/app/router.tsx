@@ -5,8 +5,6 @@ import { ProtectedRoute } from "../features/auth/components/ProtectedRoute";
 import { LoginPage } from "../features/auth/pages/LoginPage";
 
 import { DashboardPage } from "../features/dashboard/pages/DashboardPage";
-import { PlaceholderPage } from "../features/shared/pages/PlaceholderPage";
-
 import { LearningPage } from "../features/library/pages/LearningPage";
 import { VocabularyPage } from "../features/library/pages/VocabularyPage";
 
@@ -25,6 +23,7 @@ import { SetPasswordPage } from "../features/auth/pages/SetPasswordPage";
 import { SettingsPage } from "../features/settings/presentation/pages/SettingsPage";
 import { StatisticsPage } from "../features/statistics/pages/StatisticsPage";
 import { FlashcardsPage } from "../features/flashcards/presentation/pages/FlashcardsPage";
+import { UserGuidePage } from "../features/help/pages/UserGuidePage";
 
 export function AppRouter() {
   return (
@@ -69,10 +68,7 @@ export function AppRouter() {
 
           <Route path="/flashcards" element={<FlashcardsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
-          <Route
-            path="/help"
-            element={<PlaceholderPage title="Help center" />}
-          />
+          <Route path="/help" element={<UserGuidePage />} />
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Route>

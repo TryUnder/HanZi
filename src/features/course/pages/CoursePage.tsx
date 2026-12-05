@@ -1,4 +1,3 @@
-
 import { BookOpen, Lock, Play } from "lucide-react";
 import { Link } from "react-router";
 import { getAllCourses } from "../repositories/courseRepository";

@@ -1,4 +1,3 @@
-
 import type {
   FlashcardCardStatistics,
   FlashcardLearningStatistics,
@@ -108,10 +107,7 @@ function getMonday(value: Date): Date {
   return monday;
 }
 
-function getActivityLevel(
-  reviewCount: number,
-  maximum: number,
-): number {
+function getActivityLevel(reviewCount: number, maximum: number): number {
   if (reviewCount === 0) return 0;
 
   const ratio = reviewCount / maximum;
@@ -228,22 +224,17 @@ function FlashcardCardRow({
 
   return (
     <li className={styles.cardRow}>
-      <span className={styles.cardRank}>
-        {String(rank).padStart(2, "0")}
-      </span>
+      <span className={styles.cardRank}>{String(rank).padStart(2, "0")}</span>
 
       <div className={styles.characterTile}>
         <strong lang="zh">{display.simplified}</strong>
-        {display.traditional &&
-          display.traditional !== display.simplified && (
-            <span>{display.traditional}</span>
-          )}
+        {display.traditional && display.traditional !== display.simplified && (
+          <span>{display.traditional}</span>
+        )}
       </div>
 
       <div className={styles.cardDetails}>
-        <strong className={styles.cardPinyin}>
-          {display.pinyin || "—"}
-        </strong>
+        <strong className={styles.cardPinyin}>{display.pinyin || "—"}</strong>
         <span className={styles.cardMeaning}>
           {display.meaning || "Meaning unavailable"}
         </span>
@@ -293,8 +284,8 @@ export function FlashcardStatisticsSection({
           <span className={styles.eyebrow}>SPACED REPETITION</span>
           <h2>Flashcard statistics</h2>
           <p>
-            Track your memory performance, review habits and progress
-            across both learning directions.
+            Track your memory performance, review habits and progress across
+            both learning directions.
           </p>
         </div>
       </header>
@@ -379,9 +370,7 @@ export function FlashcardStatisticsSection({
                     <span>{label}</span>
                     <strong>{formatNumber(review.ratings[rating])}</strong>
                     <small>
-                      {Math.round(
-                        (review.ratings[rating] / ratingTotal) * 100,
-                      )}
+                      {Math.round((review.ratings[rating] / ratingTotal) * 100)}
                       %
                     </small>
                   </div>
@@ -445,9 +434,7 @@ export function FlashcardStatisticsSection({
                   {kind.kind === "character" ? "Characters" : "Vocabulary"}
                 </span>
                 <strong>{formatNumber(kind.cardCount)}</strong>
-                <small>
-                  {formatNumber(kind.reviewedCardCount)} reviewed
-                </small>
+                <small>{formatNumber(kind.reviewedCardCount)} reviewed</small>
               </div>
             ))}
           </div>
@@ -475,10 +462,7 @@ export function FlashcardStatisticsSection({
           <div className={heatmapStyles.heatmapContainer}>
             <div className={heatmapStyles.heatmapScroll}>
               <div className={heatmapStyles.heatmap}>
-                <div
-                  className={heatmapStyles.weekdayLabels}
-                  aria-hidden="true"
-                >
+                <div className={heatmapStyles.weekdayLabels} aria-hidden="true">
                   <span>Mon</span>
                   <span />
                   <span>Wed</span>
