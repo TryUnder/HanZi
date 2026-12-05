@@ -35,7 +35,7 @@ export function AppRouter() {
       <Route element={<ProtectedRoute />}>
         <Route
           path="/dev/pronunciation-lab"
-          element={<PronunciationLabPage />}
+          element={<Navigate to="/pronunciation" replace />}
         />
 
         <Route element={<AppLayout />}>
@@ -52,6 +52,7 @@ export function AppRouter() {
             element={<LessonPage />}
           />
 
+          <Route path="/pronunciation" element={<PronunciationLabPage />} />
           <Route path="/writing" element={<WritingPage />} />
           <Route path="/speaking" element={<SpeakingPage />} />
 

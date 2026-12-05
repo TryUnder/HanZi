@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 
+import { toggleOrSpeakChineseUtterance } from "../utils/audioPlaybackController";
+
 interface UsePronunciationOptions {
   audioUrl: string | null;
   text: string;
@@ -13,12 +15,6 @@ interface UsePronunciationReturn {
   play: () => Promise<void>;
 }
 
-function getChineseVoice(): SpeechSynthesisVoice | undefined {
-  const voices = window.speechSynthesis.getVoices();
-
-  return voices.find((voice) => /^zh([-_]|$)/i.test(voice.lang));
-}
-
 export function usePronunciation({
   audioUrl,
   text,
@@ -26,98 +22,87 @@ export function usePronunciation({
   const audioRef = useRef<HTMLAudioElement>(null);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const audioUnavailableRef = useRef(false);
+  const pendingPlayFallbackRef = useRef(false);
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const speakWithSynthesis = useCallback(() => {
-    if (!("speechSynthesis" in window)) {
-      setError("Speech synthesis is not supported in this browser.");
-      return;
-    }
+    const speech =
+      typeof window !== "undefined" && "speechSynthesis" in window
+        ? window.speechSynthesis
+        : undefined;
+    const UtteranceCtor =
+      typeof SpeechSynthesisUtterance !== "undefined"
+        ? SpeechSynthesisUtterance
+        : undefined;
 
-    const speech = window.speechSynthesis;
+    utteranceRef.current = toggleOrSpeakChineseUtterance(
+      speech,
+      UtteranceCtor,
+      utteranceRef.current,
+      text,
+      {
+        onStart: () => {
+          setIsPlaying(true);
+          setError(null);
+        },
+        onPause: () => {
+          setIsPlaying(false);
+        },
+        onResume: () => {
+          setIsPlaying(true);
+        },
+        onEnd: () => {
+          setIsPlaying(false);
+          utteranceRef.current = null;
+        },
+        onError: (errorCode) => {
+          setIsPlaying(false);
+          utteranceRef.current = null;
 
-    // Pause or resume the current utterance.
-    if (utteranceRef.current && (speech.speaking || speech.pending)) {
-      if (speech.paused) {
-        speech.resume();
-      } else {
-        speech.pause();
-      }
+          if (errorCode === "not-supported") {
+            setError("Speech synthesis is not supported in this browser.");
+            return;
+          }
 
-      return;
-    }
-
-    speech.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(text);
-
-    utterance.lang = "zh-CN";
-    utterance.rate = 0.8;
-
-    const chineseVoice = getChineseVoice();
-
-    if (chineseVoice) {
-      utterance.voice = chineseVoice;
-    }
-
-    utterance.onstart = () => {
-      setIsPlaying(true);
-      setError(null);
-    };
-
-    utterance.onpause = () => {
-      setIsPlaying(false);
-    };
-
-    utterance.onresume = () => {
-      setIsPlaying(true);
-    };
-
-    utterance.onend = () => {
-      setIsPlaying(false);
-      utteranceRef.current = null;
-    };
-
-    utterance.onerror = (event) => {
-      setIsPlaying(false);
-      utteranceRef.current = null;
-
-      if (event.error !== "canceled" && event.error !== "interrupted") {
-        setError(
-          "Speech playback failed. Check your browser's Chinese voice settings.",
-        );
-      }
-    };
-
-    utteranceRef.current = utterance;
-    speech.speak(utterance);
+          if (errorCode !== "canceled" && errorCode !== "interrupted") {
+            setError(
+              "Speech playback failed. Check your browser's Chinese voice settings.",
+            );
+          }
+        },
+      },
+    );
   }, [text]);
 
   const play = useCallback(async (): Promise<void> => {
     setError(null);
 
-    // Local MP3 playback, falling back to speech synthesis when the file
-    // is missing (for example after a clone without downloaded audio).
     if (audioUrl && !audioUnavailableRef.current) {
       const audio = audioRef.current;
 
       if (!audio) {
-        setError("Audio player is unavailable.");
+        speakWithSynthesis();
         return;
       }
 
-      // Stop speech synthesis before playing an audio file.
-      if (utteranceRef.current && "speechSynthesis" in window) {
+      if (
+        utteranceRef.current &&
+        typeof window !== "undefined" &&
+        "speechSynthesis" in window
+      ) {
         window.speechSynthesis.cancel();
         utteranceRef.current = null;
       }
 
       if (!audio.paused) {
+        pendingPlayFallbackRef.current = false;
         audio.pause();
         return;
       }
+
+      pendingPlayFallbackRef.current = true;
 
       try {
         if (audio.ended) {
@@ -125,7 +110,9 @@ export function usePronunciation({
         }
 
         await audio.play();
+        pendingPlayFallbackRef.current = false;
       } catch {
+        pendingPlayFallbackRef.current = false;
         audioUnavailableRef.current = true;
         setIsPlaying(false);
         speakWithSynthesis();
@@ -137,23 +124,31 @@ export function usePronunciation({
     speakWithSynthesis();
   }, [audioUrl, speakWithSynthesis]);
 
-  // Listen for local audio events.
   useEffect(() => {
     const audio = audioRef.current;
 
     if (!audio) return;
 
     const handlePlay = () => {
+      pendingPlayFallbackRef.current = false;
       setIsPlaying(true);
       setError(null);
     };
 
     const handlePause = () => setIsPlaying(false);
-    const handleEnded = () => setIsPlaying(false);
+    const handleEnded = () => {
+      pendingPlayFallbackRef.current = false;
+      setIsPlaying(false);
+    };
 
     const handleError = () => {
       setIsPlaying(false);
       audioUnavailableRef.current = true;
+
+      if (pendingPlayFallbackRef.current) {
+        pendingPlayFallbackRef.current = false;
+        speakWithSynthesis();
+      }
     };
 
     audio.addEventListener("play", handlePlay);
@@ -167,33 +162,41 @@ export function usePronunciation({
       audio.removeEventListener("ended", handleEnded);
       audio.removeEventListener("error", handleError);
     };
-  }, []);
+  }, [speakWithSynthesis]);
 
-  // Stop previous playback when the example changes.
   useEffect(() => {
     const audio = audioRef.current;
 
     audioUnavailableRef.current = false;
+    pendingPlayFallbackRef.current = false;
     audio?.pause();
 
     if (audio) {
       audio.currentTime = 0;
     }
 
-    if (utteranceRef.current && "speechSynthesis" in window) {
+    if (
+      utteranceRef.current &&
+      typeof window !== "undefined" &&
+      "speechSynthesis" in window
+    ) {
       window.speechSynthesis.cancel();
       utteranceRef.current = null;
     }
   }, [audioUrl, text]);
 
-  // Cleanup on unmount.
   useEffect(() => {
     const audio = audioRef.current;
 
     return () => {
+      pendingPlayFallbackRef.current = false;
       audio?.pause();
 
-      if (utteranceRef.current && "speechSynthesis" in window) {
+      if (
+        utteranceRef.current &&
+        typeof window !== "undefined" &&
+        "speechSynthesis" in window
+      ) {
         window.speechSynthesis.cancel();
         utteranceRef.current = null;
       }

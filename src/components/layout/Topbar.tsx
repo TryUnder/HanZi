@@ -9,17 +9,37 @@ interface TopbarProps {
 const pageTitles: Record<string, string> = {
   "/dashboard": "Dashboard",
   "/statistics": "Statistics",
+  "/courses": "Courses",
+  "/pronunciation": "Pronunciation Lab",
   "/writing": "Writing",
   "/speaking": "Speaking",
   "/flashcards": "Flashcards",
   "/library": "Library",
+  "/library/learning": "Learning",
+  "/library/vocabulary": "Vocabulary",
   "/settings": "Settings",
   "/help": "Help center",
 };
 
+function resolvePageTitle(pathname: string): string {
+  if (pageTitles[pathname]) {
+    return pageTitles[pathname];
+  }
+
+  if (pathname.startsWith("/courses")) {
+    return "Courses";
+  }
+
+  if (pathname.startsWith("/library")) {
+    return "Library";
+  }
+
+  return "Dashboard";
+}
+
 export function Topbar({ onMenuClick }: TopbarProps) {
   const { pathname } = useLocation();
-  const currentPage = pageTitles[pathname] ?? "Dashboard";
+  const currentPage = resolvePageTitle(pathname);
 
   return (
     <header className={styles.topbar}>

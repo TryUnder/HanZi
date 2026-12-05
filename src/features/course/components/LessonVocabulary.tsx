@@ -1,4 +1,5 @@
-import { BookOpen, Check, CheckCircle2, Plus } from "lucide-react";
+import { BookOpen, Check, CheckCircle2, Mic, Plus } from "lucide-react";
+import { Link } from "react-router";
 
 import { PronunciationPlayer } from "../../speaking/components/PronunciationPlayer";
 import { useLearningList } from "../../learning/presentation/hooks/useLearningList";
@@ -10,9 +11,15 @@ import styles from "./LessonVocabulary.module.css";
 
 interface LessonVocabularyProps {
   readonly items: readonly ResolvedLessonItem[];
+  readonly courseId?: string;
+  readonly lessonId?: string;
 }
 
-export function LessonVocabulary({ items }: LessonVocabularyProps) {
+export function LessonVocabulary({
+  items,
+  courseId,
+  lessonId,
+}: LessonVocabularyProps) {
   const { isLoading, error, isInLearningList, isUpdating, toggleLearningItem } =
     useLearningList();
 
@@ -114,29 +121,39 @@ export function LessonVocabulary({ items }: LessonVocabularyProps) {
                   )}
                 </div>
 
-                <button
-                  className={styles.learningButton}
-                  type="button"
-                  onClick={() => {
-                    void toggleLearningItem(reference);
-                  }}
-                  disabled={isLoading || updating}
-                  aria-pressed={inLearningList}
-                  aria-label={
-                    inLearningList
-                      ? `Remove ${data.simplified} from learning list`
-                      : `Add ${data.simplified} to learning list`
-                  }
-                >
-                  {inLearningList ? <Check size={15} /> : <Plus size={15} />}
-                  {isLoading
-                    ? "Loading..."
-                    : updating
-                      ? "Saving..."
-                      : inLearningList
-                        ? "Remove from learning list"
-                        : "Add to learning list"}
-                </button>
+                <div className={styles.actionRow}>
+                  <button
+                    className={styles.learningButton}
+                    type="button"
+                    onClick={() => {
+                      void toggleLearningItem(reference);
+                    }}
+                    disabled={isLoading || updating}
+                    aria-pressed={inLearningList}
+                    aria-label={
+                      inLearningList
+                        ? `Remove ${data.simplified} from learning list`
+                        : `Add ${data.simplified} to learning list`
+                    }
+                  >
+                    {inLearningList ? <Check size={15} /> : <Plus size={15} />}
+                    {isLoading
+                      ? "Loading..."
+                      : updating
+                        ? "Saving..."
+                        : inLearningList
+                          ? "Remove from learning list"
+                          : "Add to learning list"}
+                  </button>
+
+                  <Link
+                    className={styles.learningButton}
+                    to={`/pronunciation?item=${encodeURIComponent(`${reference.kind}:${reference.id}`)}${courseId ? `&courseId=${encodeURIComponent(courseId)}` : ""}${lessonId ? `&lessonId=${encodeURIComponent(lessonId)}` : ""}`}
+                  >
+                    <Mic size={15} />
+                    Practice pronunciation
+                  </Link>
+                </div>
 
                 <VocabularyStrokeOrder word={data.simplified} />
               </div>

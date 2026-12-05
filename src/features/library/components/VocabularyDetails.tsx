@@ -1,4 +1,5 @@
-import { Check, Plus, Volume2 } from "lucide-react";
+import { Check, Mic, Plus, Volume2 } from "lucide-react";
+import { Link } from "react-router";
 
 import { PronunciationPlayer } from "../../speaking/components/PronunciationPlayer";
 import type { VocabularyDisplay } from "../domain/vocabulary/vocabularyDisplay";
@@ -78,6 +79,14 @@ export function VocabularyDetails({
               : "Add to learning list"}
         </button>
       )}
+
+      <Link
+        to={`/pronunciation?item=vocabulary:${encodeURIComponent(vocabulary.id)}`}
+        className={learningStyles.learnButton}
+      >
+        <Mic size={16} />
+        Practice pronunciation
+      </Link>
 
       {vocabulary.traditionalVariants.length > 0 && (
         <section className={styles.detailSection}>

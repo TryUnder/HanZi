@@ -25,6 +25,8 @@ const MINIMUM_POINTS = 10;
 const MINIMUM_DURATION = 0.25;
 const MINIMUM_SCORE = 65;
 const AMBIGUITY_MARGIN = 8;
+const MINIMUM_CONTOUR_SEMITONE_RANGE = 1.2;
+const MINIMUM_AVERAGE_CLARITY = 0.4;
 
 const TONE_TEMPLATES: readonly ToneTemplate[] = [
   {
@@ -92,6 +94,39 @@ export function assessTone(
       matchedTone: null,
       confidence: 0,
       candidates: [],
+    };
+  }
+
+  const averageClarity =
+    points.reduce((sum, point) => sum + point.clarity, 0) / points.length;
+
+  if (!Number.isFinite(averageClarity) || averageClarity < MINIMUM_AVERAGE_CLARITY) {
+    return {
+      status: "insufficient-data",
+      matchedTone: null,
+      confidence: 0,
+      candidates: [],
+    };
+  }
+
+  // Min-max normalization stretches tiny pitch jitter into a 0-1 contour.
+  // Require a meaningful semitone excursion before grading rising/dipping/falling tones.
+  const { minFrequency, maxFrequency } = normalization;
+  const semitoneRange =
+    minFrequency > 0 && maxFrequency >= minFrequency
+      ? 12 * Math.log2(maxFrequency / minFrequency)
+      : 0;
+
+  if (semitoneRange < MINIMUM_CONTOUR_SEMITONE_RANGE) {
+    const flatConfidence = Math.round(averageClarity * 80);
+    return {
+      status: "ambiguous",
+      matchedTone: null,
+      confidence: flatConfidence,
+      candidates: [
+        { tone: 1, score: flatConfidence },
+        { tone: 5, score: flatConfidence },
+      ],
     };
   }
 

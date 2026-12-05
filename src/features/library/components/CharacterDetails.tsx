@@ -1,4 +1,5 @@
-import { Check, Plus } from "lucide-react";
+import { Check, Mic, Plus } from "lucide-react";
+import { Link } from "react-router";
 import type { ChineseCharacter } from "../types/character";
 import { PronunciationPlayer } from "../../speaking/components/PronunciationPlayer";
 import styles from "../pages/LibraryPage.module.css";
@@ -65,6 +66,14 @@ export function CharacterDetails({
             ? "Remove from learning list"
             : "Add to learning list"}
       </button>
+
+      <Link
+        to={`/pronunciation?item=character:${encodeURIComponent(character.id)}`}
+        className={styles.learnButton}
+      >
+        <Mic size={16} />
+        Practice pronunciation
+      </Link>
 
       <div className={styles.examples}>
         <h3>Example words</h3>

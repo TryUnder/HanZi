@@ -6,6 +6,8 @@ import type { PitchNormalizationResult } from "../utils/pitchNormalization";
 import { assessTone } from "../utils/toneAssessment";
 import type { ToneAssessmentResult } from "../utils/toneAssessment";
 
+const MINIMUM_ANALYSIS_DURATION_SECONDS = 0.25;
+
 interface UsePitchAnalysisReturn {
   frames: PitchFrame[];
   duration: number;
@@ -15,6 +17,25 @@ interface UsePitchAnalysisReturn {
   error: string | null;
   analyze: (audioUrl: string) => Promise<void>;
   reset: () => void;
+}
+
+export function downmixToMono(audioBuffer: AudioBuffer): Float32Array {
+  const { numberOfChannels, length } = audioBuffer;
+
+  if (numberOfChannels <= 1) {
+    return audioBuffer.getChannelData(0);
+  }
+
+  const mono = new Float32Array(length);
+
+  for (let channel = 0; channel < numberOfChannels; channel += 1) {
+    const channelData = audioBuffer.getChannelData(channel);
+    for (let index = 0; index < length; index += 1) {
+      mono[index] = (mono[index] ?? 0) + (channelData[index] ?? 0) / numberOfChannels;
+    }
+  }
+
+  return mono;
 }
 
 export function usePitchAnalysis(): UsePitchAnalysisReturn {
@@ -64,11 +85,25 @@ export function usePitchAnalysis(): UsePitchAnalysisReturn {
 
       const audioData = await response.arrayBuffer();
 
+      if (audioData.byteLength === 0) {
+        throw new Error("The recording is empty.");
+      }
+
       audioContext = new AudioContext();
 
       const audioBuffer = await audioContext.decodeAudioData(audioData);
-      const channelData = audioBuffer.getChannelData(0);
 
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
+
+      if (audioBuffer.duration < MINIMUM_ANALYSIS_DURATION_SECONDS) {
+        throw new Error(
+          "The recording is too short to analyze. Speak clearly for at least 0.25 seconds.",
+        );
+      }
+
+      const channelData = downmixToMono(audioBuffer);
       const pitchFrames = detectPitch(channelData, audioBuffer.sampleRate);
 
       if (requestId !== requestIdRef.current) {
@@ -98,7 +133,7 @@ export function usePitchAnalysis(): UsePitchAnalysisReturn {
       );
     } finally {
       if (audioContext && audioContext.state !== "closed") {
-        await audioContext.close();
+        await audioContext.close().catch(() => {});
       }
 
       if (requestId === requestIdRef.current) {

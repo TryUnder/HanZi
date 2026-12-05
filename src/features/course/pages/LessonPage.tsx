@@ -168,7 +168,11 @@ export function LessonPage() {
         <LessonGrammar grammar={lesson.grammar} />
       )}
 
-      <LessonVocabulary items={content.items} />
+      <LessonVocabulary
+        items={content.items}
+        courseId={course.id}
+        lessonId={lesson.id}
+      />
     </main>
   );
 }

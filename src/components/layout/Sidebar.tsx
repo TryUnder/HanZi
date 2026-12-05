@@ -1,33 +1,21 @@
 import { useEffect, useState } from "react";
 import {
-  GraduationCap,
   HelpCircle,
-  LayoutDashboard,
-  Layers,
-  Library,
   LogOut,
   Settings,
-  ChartNoAxesCombined,
   Sparkles,
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router";
 
 import { useAuth } from "../../features/auth/hooks/useAuth";
 import { flashcardSessionService } from "../../app/services/flashcardSessionService";
+import { MAIN_NAVIGATION } from "./navigation";
 import styles from "./Sidebar.module.css";
 
 interface SidebarProps {
   isOpen: boolean;
   onNavigate: () => void;
 }
-
-const navigation = [
-  { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
-  { label: "Statistics", path: "/statistics", icon: ChartNoAxesCombined },
-  { label: "Courses", path: "/courses", icon: GraduationCap },
-  { label: "Flashcards", path: "/flashcards", icon: Layers },
-  { label: "Library", path: "/library", icon: Library },
-];
 
 const FLASHCARD_AVAILABILITY_CHANGED_EVENT = "flashcards:availability-changed";
 
@@ -109,7 +97,7 @@ export function Sidebar({ isOpen, onNavigate }: SidebarProps) {
       <div className={styles.sidebarLabel}>MENU</div>
 
       <nav className={styles.navigation} aria-label="Main navigation">
-        {navigation.map(({ label, path, icon: Icon }) => (
+        {MAIN_NAVIGATION.map(({ label, path, icon: Icon }) => (
           <NavLink
             key={path}
             to={path}

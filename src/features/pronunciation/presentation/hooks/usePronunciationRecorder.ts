@@ -1,39 +1,106 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-interface UsePronunciationRecorderReturn {
+import {
+  computeNormalizedAudioLevel,
+  isRecordingSupported,
+  startAudioRecordingSession,
+  type ActiveRecordingSession,
+} from "../../infrastructure/audio/microphoneRecorder";
+
+export interface UsePronunciationRecorderReturn {
+  readonly isSupported: boolean;
   readonly isRecording: boolean;
   readonly recording: Blob | null;
   readonly audioUrl: string | null;
+  readonly durationSeconds: number;
+  readonly audioLevel: number;
   readonly error: string | null;
   readonly startRecording: () => Promise<void>;
   readonly stopRecording: () => void;
   readonly clearRecording: () => void;
 }
 
-function getSupportedMimeType(): string | undefined {
-  if (typeof MediaRecorder === "undefined") {
-    return undefined;
-  }
-
-  const mimeTypes = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
-
-  return mimeTypes.find((mimeType) => MediaRecorder.isTypeSupported(mimeType));
-}
-
 export function usePronunciationRecorder(): UsePronunciationRecorderReturn {
+  const isSupported = isRecordingSupported();
+
   const [isRecording, setIsRecording] = useState(false);
   const [recording, setRecording] = useState<Blob | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [durationSeconds, setDurationSeconds] = useState(0);
+  const [audioLevel, setAudioLevel] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
-  const recorderRef = useRef<MediaRecorder | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
+  const sessionRef = useRef<ActiveRecordingSession | null>(null);
   const audioUrlRef = useRef<string | null>(null);
+  const startedAtRef = useRef<number>(0);
 
-  const releaseStream = useCallback(() => {
-    streamRef.current?.getTracks().forEach((track) => track.stop());
-    streamRef.current = null;
+  const meterContextRef = useRef<AudioContext | null>(null);
+  const meterFrameRef = useRef<number | null>(null);
+  const timerIntervalRef = useRef<number | null>(null);
+
+  const stopMeter = useCallback(() => {
+    if (
+      meterFrameRef.current !== null &&
+      typeof cancelAnimationFrame === "function"
+    ) {
+      cancelAnimationFrame(meterFrameRef.current);
+      meterFrameRef.current = null;
+    }
+
+    if (timerIntervalRef.current !== null && typeof window !== "undefined") {
+      window.clearInterval(timerIntervalRef.current);
+      timerIntervalRef.current = null;
+    }
+
+    const context = meterContextRef.current;
+    meterContextRef.current = null;
+
+    if (context && context.state !== "closed") {
+      void context.close().catch(() => {});
+    }
+
+    setAudioLevel(0);
+  }, []);
+
+  const startMeter = useCallback((stream: MediaStream) => {
+    startedAtRef.current = Date.now();
+
+    if (typeof window !== "undefined") {
+      timerIntervalRef.current = window.setInterval(() => {
+        setDurationSeconds((Date.now() - startedAtRef.current) / 1000);
+      }, 100);
+    }
+
+    if (
+      typeof AudioContext === "undefined" ||
+      typeof requestAnimationFrame !== "function"
+    ) {
+      return;
+    }
+
+    try {
+      const context = new AudioContext();
+      const source = context.createMediaStreamSource(stream);
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 256;
+      source.connect(analyser);
+
+      const buffer = new Uint8Array(analyser.fftSize);
+      meterContextRef.current = context;
+
+      const update = () => {
+        if (meterContextRef.current !== context) {
+          return;
+        }
+        analyser.getByteTimeDomainData(buffer);
+        setAudioLevel(computeNormalizedAudioLevel(buffer));
+        meterFrameRef.current = requestAnimationFrame(update);
+      };
+
+      meterFrameRef.current = requestAnimationFrame(update);
+    } catch {
+      // Live audio level meter is optional; recording still works without it.
+    }
   }, []);
 
   const clearRecording = useCallback(() => {
@@ -44,142 +111,75 @@ export function usePronunciationRecorder(): UsePronunciationRecorderReturn {
 
     setRecording(null);
     setAudioUrl(null);
+    setDurationSeconds(0);
     setError(null);
   }, []);
 
   const stopRecording = useCallback(() => {
-    const recorder = recorderRef.current;
-
-    if (recorder && recorder.state !== "inactive") {
-      recorder.stop();
-    }
+    sessionRef.current?.stop();
   }, []);
 
   const startRecording = useCallback(async () => {
-    if (recorderRef.current?.state === "recording") {
+    if (sessionRef.current !== null) {
       return;
     }
 
     setError(null);
     clearRecording();
 
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setError("Ta przeglądarka nie obsługuje dostępu do mikrofonu.");
+    if (!isRecordingSupported()) {
+      setError("Audio recording is not supported in this browser.");
       return;
     }
 
-    if (typeof MediaRecorder === "undefined") {
-      setError("Ta przeglądarka nie obsługuje nagrywania audio.");
-      return;
-    }
-
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: false,
-          noiseSuppression: false,
-          autoGainControl: false,
-        },
-      });
-
-      streamRef.current = stream;
-
-      const mimeType = getSupportedMimeType();
-      const recorder = mimeType
-        ? new MediaRecorder(stream, { mimeType })
-        : new MediaRecorder(stream);
-
-      chunksRef.current = [];
-      recorderRef.current = recorder;
-
-      recorder.ondataavailable = (event: BlobEvent) => {
-        if (event.data.size > 0) {
-          chunksRef.current.push(event.data);
-        }
-      };
-
-      recorder.onstop = () => {
-        const blob = new Blob(chunksRef.current, {
-          type: recorder.mimeType || "audio/webm",
-        });
-
-        if (blob.size > 0) {
-          const url = URL.createObjectURL(blob);
-
-          audioUrlRef.current = url;
-          setRecording(blob);
-          setAudioUrl(url);
-        } else {
-          setError("Nagranie jest puste. Spróbuj ponownie.");
-        }
-
+    const session = await startAudioRecordingSession({
+      onStart: (stream) => {
+        setIsRecording(true);
+        startMeter(stream);
+      },
+      onComplete: ({ blob, audioUrl: nextUrl, durationSeconds: seconds }) => {
+        sessionRef.current = null;
+        stopMeter();
+        audioUrlRef.current = nextUrl;
+        setDurationSeconds(seconds);
+        setRecording(blob);
+        setAudioUrl(nextUrl);
         setIsRecording(false);
-        recorderRef.current = null;
-        releaseStream();
-      };
-
-      recorder.onerror = () => {
-        setError("Wystąpił błąd podczas nagrywania.");
+      },
+      onError: (message) => {
+        sessionRef.current = null;
+        stopMeter();
+        setDurationSeconds(0);
         setIsRecording(false);
-        releaseStream();
-      };
+        setError(message);
+      },
+    });
 
-      recorder.start();
-      setIsRecording(true);
-    } catch (caughtError) {
-      releaseStream();
-      recorderRef.current = null;
-
-      if (
-        caughtError instanceof DOMException &&
-        caughtError.name === "NotAllowedError"
-      ) {
-        setError("Brak zgody na korzystanie z mikrofonu.");
-        return;
-      }
-
-      if (
-        caughtError instanceof DOMException &&
-        caughtError.name === "NotFoundError"
-      ) {
-        setError("Nie znaleziono mikrofonu.");
-        return;
-      }
-
-      setError(
-        caughtError instanceof Error
-          ? caughtError.message
-          : "Nie udało się rozpocząć nagrywania.",
-      );
+    if (session) {
+      sessionRef.current = session;
     }
-  }, [clearRecording, releaseStream]);
+  }, [clearRecording, startMeter, stopMeter]);
 
   useEffect(() => {
     return () => {
-      const recorder = recorderRef.current;
-
-      if (recorder) {
-        recorder.onstop = null;
-        recorder.onerror = null;
-        recorder.ondataavailable = null;
-
-        if (recorder.state !== "inactive") {
-          recorder.stop();
-        }
-      }
-
-      releaseStream();
+      sessionRef.current?.abort();
+      sessionRef.current = null;
+      stopMeter();
 
       if (audioUrlRef.current) {
         URL.revokeObjectURL(audioUrlRef.current);
+        audioUrlRef.current = null;
       }
     };
-  }, [releaseStream]);
+  }, [stopMeter]);
 
   return {
+    isSupported,
     isRecording,
     recording,
     audioUrl,
+    durationSeconds,
+    audioLevel,
     error,
     startRecording,
     stopRecording,
